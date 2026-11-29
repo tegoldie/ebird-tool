@@ -86,7 +86,11 @@ async function loadAllSpeciesScores() {
       grid.querySelector('[data-supporting-card]')?.remove();
       supportingSelections.set(id, name);
       grid.insertAdjacentHTML('beforeend', card({...row, supporting:true}, view.month, site));
-      restoreDisclosures(grid.lastElementChild);
+      const openedCard = grid.lastElementChild;
+      restoreDisclosures(openedCard);
+      requestAnimationFrame(() => {
+        if (openedCard.isConnected) openedCard.scrollIntoView({behavior:'smooth',block:'start'});
+      });
     } else {
       grid.querySelector('[data-supporting-card]')?.remove();
       supportingSelections.delete(id);
