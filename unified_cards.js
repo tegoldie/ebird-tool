@@ -65,7 +65,7 @@ function occurrenceLabel(sp){
   return `Recorded only in ${MONTHS[a[1]-1]} ${a[0]}–${MONTHS[b[1]-1]} ${b[0]}`;
 }
 function card(r,month,site){
-  const sp=r.sp,image=speciesImages[sp.name],oneOff=occurrenceLabel(sp);
+  const sp=r.sp,image=speciesImages[sp.taxonName||sp.name.replace(/ \(exotic\)$/,'')],oneOff=occurrenceLabel(sp);
   const warning=!oneOff&&(sp.flags||[]).includes('seasonal pattern uncertain');
   const photo=image?`<a class="species-photo-link" href="${esc(image.source)}" target="_blank" rel="noopener noreferrer"><img class="species-photo" src="${image.src}" alt="${esc(sp.name)}" loading="lazy" decoding="async"></a>`:'';
   const credit=image?`<span class="photo-credit">Photo: ${image.author||'Wikimedia Commons contributor'} · <a href="${esc(image.source)}" target="_blank" rel="noopener noreferrer">${esc(image.license||'Wikimedia Commons')}</a> · cropped</span>`:'';
