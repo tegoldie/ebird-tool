@@ -27,6 +27,7 @@ async function loadAllSpeciesScores() {
   const original = {initControls, syncControls, applyHashState, syncHash, monthScore, peakMonth,
     color, card, monthBars, renderReports, layoutSpeciesCallouts, toggleSiteDetails, speciesMonthChart};
   let bestMonthNote;
+  let supportingCardScrollSpacer;
   const INITIAL_ROWS = 5;
   const BATCH_ROWS = 8;
   const CARD_THRESHOLD = .1;
@@ -83,6 +84,8 @@ async function loadAllSpeciesScores() {
       const site = sites.find(site => site.id === id), view = siteDisplayView(site);
       const row = reportRows(site, view).supporting.find(row => row.sp.name === name);
       if (!row) return;
+      supportingCardScrollSpacer?.remove();
+      supportingCardScrollSpacer = null;
       grid.querySelector('[data-supporting-card]')?.remove();
       supportingSelections.set(id, name);
       grid.insertAdjacentHTML('beforeend', card({...row, supporting:true}, view.month, site));
@@ -94,10 +97,24 @@ async function loadAllSpeciesScores() {
           const topOffset = stickyHeader && getComputedStyle(stickyHeader).position === 'sticky'
             ? stickyHeader.offsetHeight + 12 : 12;
           openedCard.style.scrollMarginTop = `${topOffset}px`;
+          const root = document.documentElement;
+          const targetScrollTop = window.scrollY + openedCard.getBoundingClientRect().top - topOffset;
+          const maxScrollTop = Math.max(0, root.scrollHeight - window.innerHeight);
+          const extraScroll = Math.ceil(targetScrollTop - maxScrollTop);
+          if (extraScroll > 0) {
+            // At the end of the page, start alignment can be clamped before
+            // the card reaches its position below the sticky header.
+            supportingCardScrollSpacer = document.createElement('div');
+            supportingCardScrollSpacer.setAttribute('aria-hidden', 'true');
+            supportingCardScrollSpacer.style.cssText = `height:${extraScroll + 8}px;pointer-events:none`;
+            els.reports.append(supportingCardScrollSpacer);
+          }
           openedCard.scrollIntoView({behavior:'smooth',block:'start'});
         }
       });
     } else {
+      supportingCardScrollSpacer?.remove();
+      supportingCardScrollSpacer = null;
       grid.querySelector('[data-supporting-card]')?.remove();
       supportingSelections.delete(id);
     }
