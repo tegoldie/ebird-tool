@@ -89,7 +89,13 @@ async function loadAllSpeciesScores() {
       const openedCard = grid.lastElementChild;
       restoreDisclosures(openedCard);
       requestAnimationFrame(() => {
-        if (openedCard.isConnected) openedCard.scrollIntoView({behavior:'smooth',block:'start'});
+        if (openedCard.isConnected) {
+          const stickyHeader = openedCard.closest('.day-report')?.querySelector('.report-sticky');
+          const topOffset = stickyHeader && getComputedStyle(stickyHeader).position === 'sticky'
+            ? stickyHeader.offsetHeight + 12 : 12;
+          openedCard.style.scrollMarginTop = `${topOffset}px`;
+          openedCard.scrollIntoView({behavior:'smooth',block:'start'});
+        }
       });
     } else {
       grid.querySelector('[data-supporting-card]')?.remove();
