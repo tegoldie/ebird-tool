@@ -224,7 +224,7 @@
       <div>
         <h1 class="report-title">Sydney Bird Finder</h1>
       </div>
-      <a class="feedback-link" href="#" aria-disabled="true">Send Feedback</a>
+      <a class="feedback-link" href="https://docs.google.com/forms/d/e/1FAIpQLSeRLAeCvHaaiGpyVHprZHN-jNAhXIX4F59FEp7RlEN5Jcez5A/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer">Send Feedback</a>
     </div>
 
 <section class="panel map-panel" id="backgroundInfoCard">
@@ -276,7 +276,6 @@
       button.setAttribute('aria-expanded',String(open));
       button.querySelector('.disclosure-prompt').textContent=open?'Hide ↑':'Show ↓';
     }
-    qs('.feedback-link').addEventListener('click',event=>event.preventDefault());
     function qs(s){return document.querySelector(s)}function fmtPct(x){return`${Math.round(x*100)}%`}function fmtScore(x){return Number(x).toFixed(1)}function fmtSpeciesScore(x){return Number(x).toFixed(2)}function signedPct(x){return`${x>=0?'+':''}${Math.round(x*100)}%`}function signedScore(x){return`${x>=0?'+':''}${fmtScore(x)}`}function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}function capFirst(s){s=String(s??'');return s?s.charAt(0).toUpperCase()+s.slice(1):s}function slug(s){return String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
     function regionOptions(){return [['',''],['sydney-core','Sydney and surrounds'],['sydney-and-surrounds','All regions'],['choose-region','Choose region']]}
     function individualRegionOptions(){return subregions.map(r=>[slug(r),r])}
