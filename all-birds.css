@@ -68,6 +68,7 @@ body[data-mode="night"] .main-filter-grid.night-filter-grid{grid-template-column
 /* Approved compact adaptive name header, shared by both Day modes. */
 .day-report .unified-card .species-name{font-size:14px}
 .day-report .unified-card .probability{font-size:18.5px;min-width:0}
+.day-report .unified-card .visit-caption{display:block;margin-top:3px;color:var(--muted);font:400 9px/1.2 "Segoe UI",Arial,sans-serif;white-space:nowrap}
 .day-report .unified-card.name-fallback .species-top{position:relative;grid-template-columns:minmax(0,1fr);row-gap:0}
 .day-report .unified-card.name-fallback .species-top.has-photo{grid-template-columns:56px minmax(0,1fr)}
 .day-report .unified-card.name-fallback .species-photo-link{grid-column:1;grid-row:1}
