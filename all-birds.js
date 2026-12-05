@@ -300,7 +300,7 @@ async function loadAllSpeciesScores() {
     return `One off occurrence: ${MONTHS[a[1]-1]} ${a[0]}–${MONTHS[b[1]-1]} ${b[0]}`;
   };
   card = function(row,month,site) {
-    const html = original.card(row,month,site).replace(/\b(?:rare species )?score contribution/g,'rarity points').replace('<small>All months</small>','');
+    const html = original.card(row,month,site).replace(/\b(?:rare species )?score contribution/g,'rarity points');
     const all = isAllBirds();
     const belowThreshold = (all ? row.prob : row.contrib) < CARD_THRESHOLD;
     if (!all && !belowThreshold && !row.supporting) return html;
