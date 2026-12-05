@@ -2,8 +2,8 @@
 function probabilityInterval(sp,month,prob){
   const bounds=month?sp.monthlyIntervals?.[month-1]:sp.interval;
   if(!Array.isArray(bounds)||bounds.length!==2||!bounds.every(Number.isFinite))return '';
-  const [lo,hi]=bounds;const label=`80% confidence interval: ${fmtPct(lo)} to ${fmtPct(hi)}. Expected probability ${fmtPct(prob)}. Conditional on the seasonal pattern.`;
-  return `<div class="prob-interval" role="img" aria-label="${esc(label)}" title="${esc(label)}"><div class="interval-limits" data-low="${lo}" data-high="${hi}"><span>${fmtPct(lo)}</span><span>${fmtPct(hi)}</span></div><div class="interval-rail"><span class="interval-band" style="left:${lo*100}%;width:${(hi-lo)*100}%"></span><span class="interval-end" style="left:${lo*100}%"></span><span class="interval-end" style="left:${hi*100}%"></span><span class="interval-dot" style="left:${prob*100}%"></span></div><div class="interval-caption">80% confidence interval</div></div>`;
+  const [lo,hi]=bounds;const label=`80% interval: ${fmtPct(lo)} to ${fmtPct(hi)}. Expected probability ${fmtPct(prob)}. Conditional on the seasonal pattern.`;
+  return `<div class="prob-interval" role="img" aria-label="${esc(label)}" title="${esc(label)}"><div class="interval-limits" data-low="${lo}" data-high="${hi}"><span>${fmtPct(lo)}</span><span>${fmtPct(hi)}</span></div><div class="interval-rail"><span class="interval-band" style="left:${lo*100}%;width:${(hi-lo)*100}%"></span><span class="interval-end" style="left:${lo*100}%"></span><span class="interval-end" style="left:${hi*100}%"></span><span class="interval-dot" style="left:${prob*100}%"></span></div><div class="interval-caption">80% interval</div></div>`;
 }
 function layoutIntervalLabels(card){
   const row=card.querySelector('.interval-limits');if(!row||!row.clientWidth)return;
