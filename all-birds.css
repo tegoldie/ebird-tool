@@ -63,7 +63,12 @@ body[data-mode="night"] .main-filter-grid.night-filter-grid{grid-template-column
 
 /* Match interval caption to month letters; keep a 4px gap below the rail. */
 .day-report .unified-card .interval-caption{font-family:inherit;font-size:9px;font-weight:400;line-height:14px;height:14px;margin-top:0}
-@container(max-width:220px){.day-report .unified-card .interval-caption{font-size:8px}}
+/* Keep the approved rail widths independent of the caption text. */
+.day-report .unified-card .prob-interval{width:94.72px}
+@container(max-width:220px){
+  .day-report .unified-card .interval-caption{font-size:8px}
+  .day-report .unified-card .prob-interval{width:84.19px}
+}
 
 /* Approved compact adaptive name header, shared by both Day modes. */
 .day-report .unified-card .species-name{font-size:14px}
