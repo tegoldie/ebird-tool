@@ -400,7 +400,7 @@ async function loadAllSpeciesScores() {
     const {name: displayName, warnings: labels} = hotspotIdentity(site);
     const name = esc(displayName);
     const warnings = !sticky && isAllBirds() ? reportWarnings(labels) : '';
-    return `<div class="report-identity">${sticky?'':`<button class="report-collapse-arrow" type="button" aria-expanded="${!!state.siteDetails[site.id]}" aria-label="${state.siteDetails[site.id]?'Collapse':'Expand'} ${esc(site.name)}" onclick="toggleSiteDetails('${site.id}')"><span aria-hidden="true">${state.siteDetails[site.id]?'↑':'↓'}</span></button>`}<h2 class="report-name">${sticky
+    return `<div class="report-identity">${sticky?'':`<button class="report-collapse-arrow" type="button" aria-expanded="${!!state.siteDetails[site.id]}" aria-label="${state.siteDetails[site.id]?'Collapse':'Expand'} ${esc(site.name)}" onclick="toggleSiteDetails('${site.id}')"><svg class="report-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`}<h2 class="report-name">${sticky
       ? `<button type="button" data-sticky-name aria-expanded="false" title="${name}">${name}</button>` : name}</h2>${warnings}${monthChip(site,view)}</div>`;
   }
   function header(site,view,rank,open) {
