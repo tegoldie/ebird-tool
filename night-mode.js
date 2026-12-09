@@ -7,6 +7,8 @@
   const day = {state, speciesNames, sites:null, viewport:null, details:[], scroll:0};
   let mode='day', night=null, loading=null, change=0, busy=false, pendingHash=null, shellReady=false;
   const pendingDay=new Set();
+  const nightModeLink=document.getElementById('nightModeLink');
+  const nightModeLinkText=nightModeLink.querySelector('.night-mode-link-text');
   let mapOwner='day';
   const number=n=>Number(n).toLocaleString('en-AU');
   const date=s=>new Date(s+'T12:00:00').toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'});
@@ -103,7 +105,7 @@
       }));
     }catch(error){
       console.error('Night Mode could not be loaded',error);
-      message.textContent='Night records could not be loaded. Use the mode button to try again.';
+      message.textContent='Night records could not be loaded. Use the Night mode link to try again.';
       message.classList.remove('hidden');
       if(!active()&&!els.reports.querySelector('.site-card')){
         const drafts={species:els.species.value,hotspot:els.hotspot.value};
@@ -115,6 +117,9 @@
   function syncModeButtons(){
     if(!modePanel)return;
     const selected=active()?'night':state.birdMode||'rare';
+    nightModeLink.setAttribute('href',active()?'#':'#mode=night');
+    nightModeLink.setAttribute('aria-disabled',String(busy||!shellReady));
+    nightModeLinkText.textContent=active()?'Day mode':'Night mode';
     for(const button of modePanel.querySelectorAll('[data-bird-mode]')){
       button.disabled=busy||!shellReady;
       button.setAttribute('aria-pressed',String(button.dataset.birdMode===selected));
@@ -126,6 +131,13 @@
 
   initControls=function(){
     original.initControls();day.sites=sites;
+    nightModeLink.addEventListener('click',async event=>{
+      if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+      event.preventDefault();
+      if(busy||!shellReady)return;
+      await setMode(active()?'day':'night');
+      if(document.activeElement===document.body)nightModeLink.focus({preventScroll:true});
+    });
     modePanel=document.createElement('section');
     modePanel.className='bird-mode-panel';
     const icons={
@@ -134,24 +146,22 @@
         <path d="M2 14.5 4.5 6.7A2.5 2.5 0 0 1 6.9 5h.6A2.5 2.5 0 0 1 10 7.5V16m12-1.5-2.5-7.8A2.5 2.5 0 0 0 17.1 5h-.6A2.5 2.5 0 0 0 14 7.5V16M10 9h4m-4 4h4"/>
         <circle cx="6" cy="16" r="4"/>
         <circle cx="18" cy="16" r="4"/>
-      </svg>`,
-      night:'<span class="bird-mode-moon" aria-hidden="true">☾</span>'
+      </svg>`
     };
     const buttons=document.createElement('div');
     buttons.className='bird-mode-buttons';
     buttons.setAttribute('role','group');
     buttons.setAttribute('aria-label','Bird Finder mode');
-    for(const [choice,label] of Object.entries(modeLabels)){
+    for(const choice of ['all','rare']){
       const button=document.createElement('button');
       button.type='button';
       button.dataset.birdMode=choice;
       button.innerHTML=icons[choice];
       const title=document.createElement('span');
-      title.textContent=label;
+      title.textContent=modeLabels[choice];
       button.append(title);
       button.addEventListener('click',async()=>{
-        if(choice==='night')await setMode('night');
-        else if(active())await setMode('day',{birdMode:choice});
+        if(active())await setMode('day',{birdMode:choice});
         else window.selectDayBirdMode(choice);
         if(document.activeElement===document.body)button.focus({preventScroll:true});
       });
