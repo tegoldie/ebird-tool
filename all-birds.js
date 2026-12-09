@@ -19,16 +19,18 @@ const rarityBands = [
 ];
 const hotspotWarnings = new Map([
   ['restricted access', 'Restricted access'],
-  ['no public access', 'No public access'],
-  ['general area', 'General area']
+  ['no public access', 'No public access']
 ]);
 function hotspotIdentity(site) {
   const warnings = new Set();
-  const name = site.name.replace(/\s*\((restricted access|no public access|general area)\b([^()]*)\)/gi,
+  const name = site.name.replace(/\s*\((restricted access|no public access)\b([^()]*)\)/gi,
     (_, label, note) => {
       warnings.add(hotspotWarnings.get(label.toLowerCase()));
       const detail = note.replace(/^\s*[-–—,:]+\s*/, '').trim();
       return detail ? ` (${detail})` : '';
+    }).replace(/\s*\((?:general (?:area|location)\s*[-–—,:]+\s*)?please use (?:a )?more (?:precise|specific) location(?: if possible)?\)/gi, () => {
+      warnings.add('Vague location');
+      return '';
     }).trim();
   if (site.checklists <= 20) warnings.add('Low sample');
   return {name, warnings: [...warnings]};
