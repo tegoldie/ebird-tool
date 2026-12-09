@@ -253,4 +253,5 @@ body[data-mode=night] .toolbar .control :is(input,select){background:var(--panel
   .map-filters{grid-template-columns:auto minmax(0,1fr);column-gap:10px}
   .map-filters>.choose-control{grid-column:2}
   .map-legend-controls .legend-title{flex-basis:100%}
+  .day-report .report-secondary .report-rarity-summary{display:contents}
 }
