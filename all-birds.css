@@ -173,6 +173,10 @@ body[data-mode=night] .choose-toolbar :is(button,input):focus-visible{outline-co
 .rarity-equation{display:flex;align-items:center;gap:8px;margin:10px 0}
 .rarity-equation div{display:grid;gap:3px;padding:8px 10px;border:1px solid #a9cbb4;border-radius:8px;background:#e6f3e9;color:#1e4931}
 .rarity-times{font-size:1.15rem}
+@media(max-width:560px){
+  .rarity-equation{gap:5px}
+  .rarity-equation div{min-width:0;padding:6px 7px;overflow-wrap:anywhere}
+}
 body[data-mode=night] :is(.toolbar,.technical-section,.bird-mode-description,.bird-mode-buttons button){
   background:var(--panel);color:var(--ink);border-color:var(--line)
 }
