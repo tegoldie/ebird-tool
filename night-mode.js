@@ -178,10 +178,12 @@
     description.addEventListener('click',event=>{
       const link=event.target.closest('.mode-explanation-link');
       if(!link)return;
-      const panel=document.getElementById(link.getAttribute('aria-controls'));
-      const open=panel.hidden;
-      panel.hidden=!open;
-      link.setAttribute('aria-expanded',String(open));
+      const open=link.getAttribute('aria-expanded')==='false';
+      for(const control of link.parentElement.querySelectorAll('.mode-explanation-link')){
+        const expanded=control===link && open;
+        document.getElementById(control.getAttribute('aria-controls')).hidden=!expanded;
+        control.setAttribute('aria-expanded',String(expanded));
+      }
     });
     modePanel.append(buttons,description);
     els.technicalInfoCard.after(modePanel);
