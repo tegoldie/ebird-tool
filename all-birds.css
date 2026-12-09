@@ -192,3 +192,18 @@ body[data-mode=night] .control input::placeholder{color:var(--ink);opacity:1}
 .choose-toolbar .filter-block .control>svg{position:absolute;left:12px;top:12px;width:17px;height:17px;color:var(--muted);pointer-events:none}
 .choose-toolbar .filter-block input{padding-left:36px}
 body[data-mode=night] .toolbar .control :is(input,select){background:var(--panel);color:var(--ink);border-color:var(--line)}
+
+.day-report .report-identity { align-items:center; column-gap:7px; }
+.day-report .day-report-header .report-name { flex:0 1 auto; }
+.day-report .report-identity .report-warning { flex:none; white-space:nowrap; border:1px solid #eda54b; background:#fff2df; color:#754508; font-size:.72rem; font-weight:600; padding:2px 7px; }
+
+
+.day-report .site-meta:has(.report-rarity-summary) { align-items:center; flex-wrap:wrap; }
+.day-report .report-secondary .report-rarity-summary { color:var(--muted); font-size:.81rem; font-weight:400; line-height:1.45; display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
+.day-report .report-secondary .report-rarity-chip { line-height:inherit; display:inline-flex; align-items:center; gap:5px; padding:2px 7px; border-radius:999px; border:1px solid color-mix(in srgb,var(--band-color) 35%,#a4aeb8); background:color-mix(in srgb,var(--band-color) 7%,white); color:var(--ink); font-size:.72rem; font-weight:650; }
+.day-report .report-rarity-swatch { width:8px; height:8px; border-radius:50%; background:var(--band-color); border:1px solid color-mix(in srgb,var(--band-color) 60%,#2a3743); }
+.day-report .report-metrics.metric-stack:not(:has(>.metric:nth-child(3))) { grid-template-columns:repeat(2,123px); }
+@media(max-width:550px) {
+  .day-report .day-report-header .report-identity:has(.report-warning) { flex-wrap:wrap; row-gap:5px; }
+  .day-report .day-report-header .report-identity:has(.report-warning) .report-name { max-width:calc(100% - 45px); }
+}
