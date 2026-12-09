@@ -216,7 +216,8 @@
     .site-card .metric-stack>.metric>strong{width:100%;text-align:right;justify-self:end}
 
     .topbar-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:2px 14px}
-    .feedback-link,.technical-details-link,.night-mode-link{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--muted);font-size:.82rem;font-weight:600;padding:2px 0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+    .feedback-link,.technical-details-link,.night-mode-link{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--muted);font-size:.82rem;font-weight:600;padding:2px 0;text-decoration:none;cursor:pointer}
+    .topbar-action-text{text-decoration:underline;text-underline-offset:3px}
     .feedback-link:hover,.technical-details-link:hover,.night-mode-link:hover{color:var(--ink)}
     .night-mode-link{white-space:nowrap}
     .night-mode-link[aria-disabled="true"]{cursor:wait}
@@ -253,9 +254,9 @@
         <h1 class="report-title">Sydney Bird Finder</h1>
       </div>
       <nav class="topbar-actions" aria-label="Report links">
-        <a class="feedback-link" href="https://docs.google.com/forms/d/e/1FAIpQLSeRLAeCvHaaiGpyVHprZHN-jNAhXIX4F59FEp7RlEN5Jcez5A/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer">Send feedback <span aria-hidden="true">↗</span></a>
-        <button class="technical-details-link" id="technicalInfoBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="technicalDetailsOverlay">Technical details <span class="expand-icon" aria-hidden="true"></span></button>
-        <a class="night-mode-link" id="nightModeLink" href="#mode=night"><span class="night-mode-link-icon" aria-hidden="true">☾</span><span class="night-mode-link-text">Night mode</span></a>
+        <a class="feedback-link" href="https://docs.google.com/forms/d/e/1FAIpQLSeRLAeCvHaaiGpyVHprZHN-jNAhXIX4F59FEp7RlEN5Jcez5A/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer"><span class="topbar-action-text">Send feedback</span><span aria-hidden="true">↗</span></a>
+        <button class="technical-details-link" id="technicalInfoBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="technicalDetailsOverlay"><span class="topbar-action-text">Technical details</span><span class="expand-icon" aria-hidden="true"></span></button>
+        <a class="night-mode-link" id="nightModeLink" href="#mode=night"><span class="night-mode-link-text topbar-action-text">Night mode</span><span class="night-mode-link-icon" aria-hidden="true">☾</span></a>
       </nav>
     </div>
 
