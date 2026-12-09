@@ -413,7 +413,7 @@ async function loadAllSpeciesScores() {
     const band = rarityBands.find(band => view.score >= band.minimum);
     const category = band.label;
     const score = isAllBirds()
-      ? `<span class="report-expected-summary"><span>${points} ${speciesScoreName()} in</span>${reportMonthChip(site,view)}</span>`
+      ? `<span class="report-expected-summary"><span><b>${points}</b> ${speciesScoreName()} in</span>${reportMonthChip(site,view)}</span>`
       : `<span class="report-rarity-summary"><span class="report-rarity-chip" style="--band-color:${band.color}"><span class="report-rarity-swatch" aria-hidden="true"></span>${category}</span> <span class="report-rarity-count">${points} total rarity points in</span>${reportMonthChip(site,view)}</span>`;
     const scoreOverview = isAllBirds() ? score : `<span class="report-rarity-overview">${score}${reportWarnings(hotspotIdentity(site).warnings)}</span>`;
     const region = `<span>${esc(regionDisplayName(site.region))}</span>`;
