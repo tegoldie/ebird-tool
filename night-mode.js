@@ -198,7 +198,7 @@
   applyHashState=function(){const p=new URLSearchParams(location.hash.slice(1));if(p.get('mode')==='night'){pendingHash=p;state.hashReady=true}else original.applyHashState()};
   syncControls=function(){
     original.syncControls();syncModeButtons();
-    els.sort.closest('.month-filter-control').classList.toggle('hidden',active());
+    els.sort.closest('.month-filter-block').classList.toggle('hidden',active());
     els.threshold.closest('.best-hotspots-row').classList.toggle('hidden',active());
     qs('.filter-grid').classList.toggle('night-filter-grid',active());
     ordering?.classList.toggle('hidden',!active() || !state.species);
