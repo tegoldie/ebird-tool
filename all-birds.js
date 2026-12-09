@@ -9,7 +9,29 @@ function scoreQualifies(value) { return isAllBirds() ? value > 20 : value >= 3.5
 function allBirdsLegend() {
   return isAllBirds()
     ? [['<15', 'white'], ['15–20', '#1e3a8a'], ['20–25', 'yellow'], ['25–30', 'red'], ['30+', '#ff1493']]
-    : [['<2', 'white'], ['2–3.5', '#1e3a8a'], ['3.5–5', 'yellow'], ['5+', 'red']];
+    : rarityBands.map(({label, range, color}) => [`${label} (${range})`, color]);
+}
+const rarityBands = [
+  {minimum: 5, label: 'Excellent', range: '5+', color: 'red'},
+  {minimum: 3.5, label: 'Good', range: '3.5–5', color: 'yellow'},
+  {minimum: 2, label: 'Fair', range: '2–3.5', color: '#1e3a8a'},
+  {minimum: -Infinity, label: 'Quiet', range: '<2', color: 'white'}
+];
+const hotspotWarnings = new Map([
+  ['restricted access', 'Restricted access'],
+  ['no public access', 'No public access'],
+  ['general area', 'General area']
+]);
+function hotspotIdentity(site) {
+  const warnings = new Set();
+  const name = site.name.replace(/\s*\((restricted access|no public access|general area)\b([^()]*)\)/gi,
+    (_, label, note) => {
+      warnings.add(hotspotWarnings.get(label.toLowerCase()));
+      const detail = note.replace(/^\s*[-–—,:]+\s*/, '').trim();
+      return detail ? ` (${detail})` : '';
+    }).trim();
+  if (site.checklists <= 20) warnings.add('Low sample');
+  return {name, warnings: [...warnings]};
 }
 async function loadAllSpeciesScores() {
   const data = await fetchJson('data/all-species-scores.json');
@@ -366,17 +388,24 @@ async function loadAllSpeciesScores() {
     }).join('')}</div>`;
   }
   function identity(site,view,rank,{sticky=false}={}) {
-    const name = esc(site.name);
+    const {name: displayName, warnings: labels} = hotspotIdentity(site);
+    const name = esc(displayName);
+    const warnings = labels.map(label => `<span class="badge badge-orange report-warning">${esc(label)}</span>`).join('');
     return `<div class="report-identity">${sticky?'':`<button class="report-collapse-arrow" type="button" aria-expanded="${!!state.siteDetails[site.id]}" aria-label="${state.siteDetails[site.id]?'Collapse':'Expand'} ${esc(site.name)}" onclick="toggleSiteDetails('${site.id}')"><span aria-hidden="true">${state.siteDetails[site.id]?'↑':'↓'}</span></button>`}<h2 class="report-name">${sticky
-      ? `<button type="button" data-sticky-name aria-expanded="false" title="${esc(site.name)}">${name}</button>` : name}</h2>${monthChip(site,view)}</div>`;
+      ? `<button type="button" data-sticky-name aria-expanded="false" title="${name}">${name}</button>` : name}</h2>${sticky ? '' : warnings}${monthChip(site,view)}</div>`;
   }
   function header(site,view,rank,open) {
-    const score = `<strong>${fmtScore(view.score)}</strong><span>${speciesScoreName()}</span>`;
+    const points = fmtScore(view.score);
+    const band = rarityBands.find(band => view.score >= band.minimum);
+    const category = band.label;
+    const score = isAllBirds()
+      ? `<strong>${points}</strong><span>${speciesScoreName()}</span>`
+      : `<span class="report-rarity-summary"><span class="report-rarity-chip" style="--band-color:${band.color}"><span class="report-rarity-swatch" aria-hidden="true"></span>${category}</span> (${points} total rarity points)</span>`;
     const svg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>';
     return `<header class="day-report-header"><button class="header-toggle-hit" type="button" aria-expanded="${open}" aria-label="${open?'Collapse':'Expand'} ${esc(site.name)}" onclick="toggleSiteDetails('${site.id}')"></button>${identity(site,view,rank)}<div class="report-secondary">${open
-      ? `<div class="site-meta"><span>${esc(site.region)}</span><a href="https://ebird.org/hotspot/${site.id}" target="_blank" rel="noopener noreferrer">eBird link</a></div>`
+      ? `<div class="site-meta">${isAllBirds() ? '' : score}<span>${esc(site.region)}</span><a href="https://ebird.org/hotspot/${site.id}" target="_blank" rel="noopener noreferrer">eBird link</a></div>`
       : `<div class="report-inline-score">${score}</div>`}</div>${open
-      ? `<div class="report-metric-row"><div class="report-metrics metric-stack"><div class="metric"><strong>${view.checklists.toLocaleString()}</strong><span>${esc(view.checklistLabel)}</span></div><button class="metric location-chip" type="button" onclick="showSingleHotspot('${site.id}')">${svg}<span>see location</span></button><div class="metric">${score}</div></div>${headerMonthlyProfile(site,view)}</div><div class="site-action-row">${state.hotspot?'<button class="btn site-location-action clear-hotspot-action" type="button" onclick="clearHotspot()">Clear hotspot</button>':''}${state.species?'<button class="btn site-location-action clear-hotspot-action" type="button" onclick="clearSpecies()">Clear species</button>':''}</div>` : ''}</header>`;
+      ? `<div class="report-metric-row"><div class="report-metrics metric-stack"><div class="metric"><strong>${view.checklists.toLocaleString()}</strong><span>${esc(view.checklistLabel)}</span></div><button class="metric location-chip" type="button" onclick="showSingleHotspot('${site.id}')">${svg}<span>see location</span></button>${isAllBirds() ? `<div class="metric">${score}</div>` : ''}</div>${headerMonthlyProfile(site,view)}</div><div class="site-action-row">${state.hotspot?'<button class="btn site-location-action clear-hotspot-action" type="button" onclick="clearHotspot()">Clear hotspot</button>':''}${state.species?'<button class="btn site-location-action clear-hotspot-action" type="button" onclick="clearSpecies()">Clear species</button>':''}</div>` : ''}</header>`;
   }
   siteHtml = function(site,rank) {
     records(); const view = siteDisplayView(site), open = !!state.siteDetails[site.id];
@@ -386,7 +415,7 @@ async function loadAllSpeciesScores() {
     const moreOpen = state.reportDisclosures[`more:${site.id}`];
     const selected = moreOpen && supporting.find(row => row.sp.name === supportingSelections.get(site.id));
     const preview = selected ? card({...selected, supporting:true}, view.month, site) : '';
-    return `<article class="site-card site-card-open day-report day-report-open" data-report-id="${site.id}"><div class="report-sticky" aria-hidden="true">${identity(site,view,rank,{sticky:true})}<div class="sticky-full-name" hidden>${esc(site.name)}</div></div>${header(site,view,rank,true)}<div class="day-report-body"><section class="section">${site.flags?.length?`<div class="badges hotspot-warnings">${site.flags.map(f=>`<span class="badge badge-orange">${esc(f)}</span>`).join('')}</div>`:''}<p class="section-caption">${thresholdNote()}</p><div class="species-grid">${rows.slice(0,count).map(row=>card(row,view.month,site)).join('')}${preview}</div><p class="section-caption darker-card-caption">${darkerCardNote()}</p><button class="btn show-more-species" type="button" data-load-more onclick="showMoreBirds('${site.id}')" ${count>=rows.length?'hidden':''}>Show more ↓</button><span class="load-status" role="status" aria-live="polite"></span></section></div><section class="section supporting-section"><details class="supporting" data-supporting-site="${site.id}" ${moreOpen?'open data-loaded="true"':''}><summary><span class="more-species-label">More Species - ${moreOpen?'hide':'show'}</span></summary><div class="supporting-content">${moreOpen?supportingContent(site,supporting):''}</div></details></section></article>`;
+    return `<article class="site-card site-card-open day-report day-report-open" data-report-id="${site.id}"><div class="report-sticky" aria-hidden="true">${identity(site,view,rank,{sticky:true})}<div class="sticky-full-name" hidden>${esc(hotspotIdentity(site).name)}</div></div>${header(site,view,rank,true)}<div class="day-report-body"><section class="section">${site.flags?.length?`<div class="badges hotspot-warnings">${site.flags.map(f=>`<span class="badge badge-orange">${esc(f)}</span>`).join('')}</div>`:''}<p class="section-caption">${thresholdNote()}</p><div class="species-grid">${rows.slice(0,count).map(row=>card(row,view.month,site)).join('')}${preview}</div><p class="section-caption darker-card-caption">${darkerCardNote()}</p><button class="btn show-more-species" type="button" data-load-more onclick="showMoreBirds('${site.id}')" ${count>=rows.length?'hidden':''}>Show more ↓</button><span class="load-status" role="status" aria-live="polite"></span></section></div><section class="section supporting-section"><details class="supporting" data-supporting-site="${site.id}" ${moreOpen?'open data-loaded="true"':''}><summary><span class="more-species-label">More Species - ${moreOpen?'hide':'show'}</span></summary><div class="supporting-content">${moreOpen?supportingContent(site,supporting):''}</div></details></section></article>`;
   };
 
   let gridObserver, headerObserver;
