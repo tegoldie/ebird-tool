@@ -176,6 +176,7 @@ body[data-mode=night] .choose-toolbar :is(button,input):focus-visible{outline-co
 @media(max-width:560px){
   .rarity-equation{gap:5px}
   .rarity-equation div{min-width:0;padding:6px 7px;overflow-wrap:anywhere}
+  .rarity-equation>div:first-child{flex-shrink:0;white-space:nowrap;overflow-wrap:normal}
 }
 body[data-mode=night] :is(.toolbar,.technical-section,.bird-mode-description,.bird-mode-buttons button){
   background:var(--panel);color:var(--ink);border-color:var(--line)
