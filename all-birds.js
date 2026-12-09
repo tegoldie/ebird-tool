@@ -409,14 +409,16 @@ async function loadAllSpeciesScores() {
     const category = band.label;
     const score = isAllBirds()
       ? `<strong>${points}</strong><span>${speciesScoreName()}</span>`
-      : `<span class="report-rarity-summary"><span class="report-rarity-chip" style="--band-color:${band.color}"><span class="report-rarity-swatch" aria-hidden="true"></span>${category}</span> (${points} total rarity points)</span>`;
+      : `<span class="report-rarity-summary"><span class="report-rarity-chip" style="--band-color:${band.color}"><span class="report-rarity-swatch" aria-hidden="true"></span>${category}</span> (${points} rarity points${view.month ? ` in ${MONTHS[view.month - 1]}` : ''})</span>`;
     const rarityOverview = isAllBirds() ? '' : `<span class="report-rarity-overview">${score}${reportWarnings(hotspotIdentity(site).warnings)}</span>`;
     const region = `<span>${esc(site.region)}</span>`;
     const checklistCount = `<span class="report-checklist-count">${view.checklists.toLocaleString()} ${esc(view.checklistLabel.toLowerCase())}</span>`;
     const ebirdLink = `<a href="https://ebird.org/hotspot/${site.id}" target="_blank" rel="noopener noreferrer">eBird link</a>`;
     const metadata = isAllBirds()
       ? open ? `<div class="site-meta">${region}${ebirdLink}</div>` : `<div class="report-inline-score">${score}</div>`
-      : `<div class="site-meta">${rarityOverview}${region}${checklistCount}${open ? ebirdLink : ''}</div>`;
+      : open
+        ? `<div class="site-meta">${rarityOverview}<span class="report-location-details">${region} <span class="report-location-item"><span aria-hidden="true">·</span> ${checklistCount}</span> <span class="report-location-item"><span aria-hidden="true">·</span> ${ebirdLink}</span></span></div>`
+        : `<div class="report-inline-score">${rarityOverview}</div>`;
     const svg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>';
     return `<header class="day-report-header"><button class="header-toggle-hit" type="button" aria-expanded="${open}" aria-label="${open?'Collapse':'Expand'} ${esc(site.name)}" onclick="toggleSiteDetails('${site.id}')"></button>${identity(site,view,rank)}<div class="report-secondary">${metadata}</div>${open
       ? `<div class="report-metric-row"><div class="report-metrics metric-stack">${isAllBirds() ? `<div class="metric"><strong>${view.checklists.toLocaleString()}</strong><span>${esc(view.checklistLabel)}</span></div>` : ''}<button class="metric location-chip" type="button" onclick="showSingleHotspot('${site.id}')">${svg}<span>see location</span></button>${isAllBirds() ? `<div class="metric">${score}</div>` : ''}</div>${headerMonthlyProfile(site,view)}</div><div class="site-action-row">${state.hotspot?'<button class="btn site-location-action clear-hotspot-action" type="button" onclick="clearHotspot()">Clear hotspot</button>':''}${state.species?'<button class="btn site-location-action clear-hotspot-action" type="button" onclick="clearSpecies()">Clear species</button>':''}</div>` : ''}</header>`;
