@@ -416,7 +416,7 @@ async function loadAllSpeciesScores() {
       ? `<strong>${points}</strong><span>${speciesScoreName()}</span>`
       : `<span class="report-rarity-summary"><span class="report-rarity-chip" style="--band-color:${band.color}"><span class="report-rarity-swatch" aria-hidden="true"></span>${category}</span> <span class="report-rarity-count">${points} total rarity points in</span>${rarityMonthChip(site,view)}</span>`;
     const rarityOverview = isAllBirds() ? '' : `<span class="report-rarity-overview">${score}${reportWarnings(hotspotIdentity(site).warnings)}</span>`;
-    const region = `<span>${esc(site.region)}</span>`;
+    const region = `<span>${esc(regionDisplayName(site.region))}</span>`;
     const checklistCount = `<span class="report-checklist-count">${view.checklists.toLocaleString()} ${esc(view.checklistLabel.toLowerCase())}</span>`;
     const ebirdLink = `<a href="https://ebird.org/hotspot/${site.id}" target="_blank" rel="noopener noreferrer">eBird link</a>`;
     const metadata = isAllBirds()
