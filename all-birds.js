@@ -299,8 +299,12 @@ async function loadAllSpeciesScores() {
     bestMonthNote.hidden=!day() || state.sort!=='peak';
     bestMonthNote.textContent=state.species ? 'Each hotspot is shown in its best month for this species' : 'Each hotspot is shown in its own best month';
     if (day() && thresholdOn()) state.threshold = isAllBirds() ? '20' : '3.5';
-    const note = els.threshold.closest('.best-hotspots').querySelector('.best-hotspots-note');
-    if (note && day()) note.textContent = isAllBirds() ? '(more than 20)' : '(more than 3.5)';
+    if (day()) {
+      const label = els.threshold.closest('.best-hotspots');
+      const all = isAllBirds();
+      label.querySelector('.best-hotspots-text').textContent = all ? 'Show best hotspots only' : 'Show good or excellent only';
+      label.querySelector('.best-hotspots-note').hidden = !all;
+    }
   };
   monthScore = (site,month) => isAllBirds() ? siteScoreMonths(site)[month-1] : original.monthScore(site,month);
   peakMonth = function(site) {
