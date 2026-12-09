@@ -21,6 +21,7 @@ const hotspotWarnings = new Map([
   ['restricted access', 'Restricted access'],
   ['no public access', 'No public access']
 ]);
+const singleObserverFlag = 'all checklists submitted by one observer';
 function hotspotIdentity(site) {
   const warnings = new Set();
   const name = site.name.replace(/\s*\((restricted access|no public access)\b([^()]*)\)/gi,
@@ -33,6 +34,7 @@ function hotspotIdentity(site) {
       return '';
     }).trim();
   if (site.checklists <= 20) warnings.add('Limited data');
+  if (site.flags?.includes(singleObserverFlag)) warnings.add('All data from one observer');
   return {name, warnings: [...warnings]};
 }
 async function loadAllSpeciesScores() {
@@ -367,13 +369,13 @@ async function loadAllSpeciesScores() {
     original.layoutSpeciesCallouts(article);
   };
 
-  // All months shares the probability/score scale with the twelve months.
+  // Average month shares the probability/score scale with the twelve months.
   speciesMonthChart = function(sp,month,site) {
     if (!Array.isArray(sp.monthly) || sp.monthly.length!==12) return original.speciesMonthChart(sp,month,site);
     const values=sp.monthly,all=sp.overallProb,peak=Math.max(all,...values,.01);
-    return `<div class="species-season"><div class="species-months has-all-months" style="--all-ratio:${all/peak}" role="group" aria-label="Monthly probability and All months; select a month to change this hotspot view"><span class="all-months-reference" aria-hidden="true"></span>${[...values,all].map((p,i)=>{
-      const annual=i===12,selected=annual?!month:month===i+1,label=annual?'All months':MONTH_FULL[i];
-      return `<button type="button" class="species-month ${annual?'all-months-column ':''}${selected?'active':''}" data-month="${annual?0:i+1}" aria-pressed="${selected}" aria-label="${label}: ${fmtPct(p)}. ${annual||selected?'Show hotspot for All months':`Show hotspot in ${label}`}" onclick="${annual?'selectAllSpeciesMonths(this)':`selectSpeciesMonth(this,${i+1})`}"><span class="species-month-tip" role="tooltip">${label} · ${fmtPct(p)}</span><span class="species-month-track"><span class="species-month-fill" style="--height:${p/peak*100}%"></span></span><span class="species-month-label">${annual?'All':MONTHS[i][0]}</span></button>`;
+    return `<div class="species-season"><div class="species-months has-all-months" style="--all-ratio:${all/peak}" role="group" aria-label="Monthly probability and Average month; select a month to change this hotspot view"><span class="all-months-reference" aria-hidden="true"></span>${[...values,all].map((p,i)=>{
+      const annual=i===12,selected=annual?!month:month===i+1,label=annual?'Average month':MONTH_FULL[i];
+      return `<button type="button" class="species-month ${annual?'all-months-column ':''}${selected?'active':''}" data-month="${annual?0:i+1}" aria-pressed="${selected}" aria-label="${label}: ${fmtPct(p)}. ${annual||selected?'Show hotspot for Average month':`Show hotspot in ${label}`}" onclick="${annual?'selectAllSpeciesMonths(this)':`selectSpeciesMonth(this,${i+1})`}"><span class="species-month-tip" role="tooltip">${label} · ${fmtPct(p)}</span><span class="species-month-track"><span class="species-month-fill" style="--height:${p/peak*100}%"></span></span><span class="species-month-label">${annual?'Avg':MONTHS[i][0]}</span></button>`;
     }).join('')}</div></div>`;
   };
   window.selectAllSpeciesMonths = function(button) {
@@ -382,15 +384,18 @@ async function loadAllSpeciesScores() {
     Array.from(els.reports.querySelectorAll('article[data-species-key]')).find(a=>a.dataset.speciesKey===key)?.querySelector('.all-months-column')?.focus({preventScroll:true});
   };
 
+  function rarityMonthChip(site,view) {
+    return `<span class="report-rarity-period"><select class="report-month report-rarity-month ${view.month ? 'is-month' : ''}" aria-label="Hotspot rarity month for ${esc(site.name)}" onchange="setSiteView('${site.id}',this.value)">${siteViewOptions(view,'average month')}</select></span>`;
+  }
   function monthChip(site,view) {
     return `<select class="report-month" aria-label="Hotspot month for ${esc(site.name)}" onchange="setSiteView('${site.id}',this.value)">${siteViewOptions(view)}</select>`;
   }
   function headerMonthlyProfile(site,view) {
     const values=siteScoreMonths(site);if(!Array.isArray(values)||values.length!==12)return '';
     const all=siteScore(site),peak=Math.max(all,...values,.01);
-    return `<div class="header-monthly-profile" style="--all-ratio:${all/peak}" role="group" aria-label="Monthly ${speciesScoreName().toLowerCase()} and All months for ${esc(site.name)}"><span class="all-months-reference" aria-hidden="true"></span>${[...values,all].map((value,i)=>{
-      const annual=i===12,selected=annual?!view.month:view.month===i+1,label=annual?'All months':MONTH_FULL[i];
-      return `<button class="header-month-column ${annual?'all-months-column ':''}${selected?'active':''}" type="button" aria-pressed="${selected}" aria-label="${label}: ${fmtScore(value)}. ${annual||selected?'Show hotspot in All months':`Show hotspot in ${label}`}" onclick="${annual||selected?'resetSiteMonth':'setSiteMonth'}('${site.id}'${annual||selected?'':`,${i+1}`})"><span class="header-month-tip" role="tooltip">${label} · ${fmtScore(value)}</span><span class="header-month-track"><span class="header-month-fill" style="height:${value/peak*100}%"></span></span><span class="header-month-letter">${annual?'All':MONTHS[i][0]}</span></button>`;
+    return `<div class="header-monthly-profile" style="--all-ratio:${all/peak}" role="group" aria-label="Monthly ${speciesScoreName().toLowerCase()} and Average month for ${esc(site.name)}"><span class="all-months-reference" aria-hidden="true"></span>${[...values,all].map((value,i)=>{
+      const annual=i===12,selected=annual?!view.month:view.month===i+1,label=annual?'Average month':MONTH_FULL[i];
+      return `<button class="header-month-column ${annual?'all-months-column ':''}${selected?'active':''}" type="button" aria-pressed="${selected}" aria-label="${label}: ${fmtScore(value)}. ${annual||selected?'Show hotspot in Average month':`Show hotspot in ${label}`}" onclick="${annual||selected?'resetSiteMonth':'setSiteMonth'}('${site.id}'${annual||selected?'':`,${i+1}`})"><span class="header-month-tip" role="tooltip">${label} · ${fmtScore(value)}</span><span class="header-month-track"><span class="header-month-fill" style="height:${value/peak*100}%"></span></span><span class="header-month-letter">${annual?'Avg':MONTHS[i][0]}</span></button>`;
     }).join('')}</div>`;
   }
   function reportWarnings(labels) {
@@ -401,7 +406,7 @@ async function loadAllSpeciesScores() {
     const name = esc(displayName);
     const warnings = !sticky && isAllBirds() ? reportWarnings(labels) : '';
     return `<div class="report-identity">${sticky?'':`<button class="report-collapse-arrow" type="button" aria-expanded="${!!state.siteDetails[site.id]}" aria-label="${state.siteDetails[site.id]?'Collapse':'Expand'} ${esc(site.name)}" onclick="toggleSiteDetails('${site.id}')"><svg class="report-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`}<h2 class="report-name">${sticky
-      ? `<button type="button" data-sticky-name aria-expanded="false" title="${name}">${name}</button>` : name}</h2>${warnings}${monthChip(site,view)}</div>`;
+      ? `<button type="button" data-sticky-name aria-expanded="false" title="${name}">${name}</button>` : name}</h2>${warnings}${sticky || isAllBirds() ? monthChip(site,view) : ''}</div>`;
   }
   function header(site,view,rank,open) {
     const points = fmtScore(view.score);
@@ -409,7 +414,7 @@ async function loadAllSpeciesScores() {
     const category = band.label;
     const score = isAllBirds()
       ? `<strong>${points}</strong><span>${speciesScoreName()}</span>`
-      : `<span class="report-rarity-summary"><span class="report-rarity-chip" style="--band-color:${band.color}"><span class="report-rarity-swatch" aria-hidden="true"></span>${category}</span> (${points} rarity points${view.month ? ` in ${MONTHS[view.month - 1]}` : ''})</span>`;
+      : `<span class="report-rarity-summary"><span class="report-rarity-chip" style="--band-color:${band.color}"><span class="report-rarity-swatch" aria-hidden="true"></span>${category}</span> <span class="report-rarity-count">${points} total rarity points in</span>${rarityMonthChip(site,view)}</span>`;
     const rarityOverview = isAllBirds() ? '' : `<span class="report-rarity-overview">${score}${reportWarnings(hotspotIdentity(site).warnings)}</span>`;
     const region = `<span>${esc(site.region)}</span>`;
     const checklistCount = `<span class="report-checklist-count">${view.checklists.toLocaleString()} ${esc(view.checklistLabel.toLowerCase())}</span>`;
@@ -432,7 +437,8 @@ async function loadAllSpeciesScores() {
     const moreOpen = state.reportDisclosures[`more:${site.id}`];
     const selected = moreOpen && supporting.find(row => row.sp.name === supportingSelections.get(site.id));
     const preview = selected ? card({...selected, supporting:true}, view.month, site) : '';
-    return `<article class="site-card site-card-open day-report day-report-open" data-report-id="${site.id}"><div class="report-sticky" aria-hidden="true">${identity(site,view,rank,{sticky:true})}<div class="sticky-full-name" hidden>${esc(hotspotIdentity(site).name)}</div></div>${header(site,view,rank,true)}<div class="day-report-body"><section class="section">${site.flags?.length?`<div class="badges hotspot-warnings">${site.flags.map(f=>`<span class="badge badge-orange">${esc(f)}</span>`).join('')}</div>`:''}<p class="section-caption">${thresholdNote()}</p><div class="species-grid">${rows.slice(0,count).map(row=>card(row,view.month,site)).join('')}${preview}</div><p class="section-caption darker-card-caption">${darkerCardNote()}</p><button class="btn show-more-species" type="button" data-load-more onclick="showMoreBirds('${site.id}')" ${count>=rows.length?'hidden':''}>Show more ↓</button><span class="load-status" role="status" aria-live="polite"></span></section></div><section class="section supporting-section"><details class="supporting" data-supporting-site="${site.id}" ${moreOpen?'open data-loaded="true"':''}><summary><span class="more-species-label">More Species - ${moreOpen?'hide':'show'}</span></summary><div class="supporting-content">${moreOpen?supportingContent(site,supporting):''}</div></details></section></article>`;
+    const remainingFlags = (site.flags || []).filter(flag => flag !== singleObserverFlag);
+    return `<article class="site-card site-card-open day-report day-report-open" data-report-id="${site.id}"><div class="report-sticky" aria-hidden="true">${identity(site,view,rank,{sticky:true})}<div class="sticky-full-name" hidden>${esc(hotspotIdentity(site).name)}</div></div>${header(site,view,rank,true)}<div class="day-report-body"><section class="section">${remainingFlags.length?`<div class="badges hotspot-warnings">${remainingFlags.map(f=>`<span class="badge badge-orange">${esc(f)}</span>`).join('')}</div>`:''}<p class="section-caption">${thresholdNote()}</p><div class="species-grid">${rows.slice(0,count).map(row=>card(row,view.month,site)).join('')}${preview}</div><p class="section-caption darker-card-caption">${darkerCardNote()}</p><button class="btn show-more-species" type="button" data-load-more onclick="showMoreBirds('${site.id}')" ${count>=rows.length?'hidden':''}>Show more ↓</button><span class="load-status" role="status" aria-live="polite"></span></section></div><section class="section supporting-section"><details class="supporting" data-supporting-site="${site.id}" ${moreOpen?'open data-loaded="true"':''}><summary><span class="more-species-label">More Species - ${moreOpen?'hide':'show'}</span></summary><div class="supporting-content">${moreOpen?supportingContent(site,supporting):''}</div></details></section></article>`;
   };
 
   let gridObserver, headerObserver;
