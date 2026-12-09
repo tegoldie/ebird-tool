@@ -204,7 +204,7 @@ body[data-mode=night] .toolbar .control :is(input,select){background:var(--panel
 .day-report .report-secondary .report-rarity-summary { color:var(--muted); font-size:.81rem; font-weight:400; line-height:1.45; display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
 .day-report .report-secondary .report-rarity-chip { line-height:inherit; display:inline-flex; align-items:center; gap:5px; padding:2px 7px; border-radius:999px; border:1px solid color-mix(in srgb,var(--band-color) 35%,#a4aeb8); background:color-mix(in srgb,var(--band-color) 7%,white); color:var(--ink); font-size:.72rem; font-weight:650; }
 .day-report .report-rarity-swatch { width:8px; height:8px; border-radius:50%; background:var(--band-color); border:1px solid color-mix(in srgb,var(--band-color) 60%,#2a3743); }
-.day-report .report-metrics.metric-stack:not(:has(>.metric:nth-child(3))) { grid-template-columns:repeat(2,123px); }
+.day-report .report-metrics.metric-stack:has(>.metric:only-child) { grid-template-columns:123px; }
 @media(max-width:550px) {
   .day-report .day-report-header .report-identity:has(.report-warning) { flex-wrap:wrap; row-gap:5px; }
   .day-report .day-report-header .report-identity:has(.report-warning) .report-name { max-width:calc(100% - 45px); }
