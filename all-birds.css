@@ -203,17 +203,19 @@ body[data-mode=night] .toolbar .control :is(input,select){background:var(--panel
 .day-report .report-location-details { display:block; margin-top:9px; }
 .day-report .report-location-item { white-space:nowrap; }
 .day-report .report-rarity-overview { display:inline-flex; align-items:center; flex-wrap:wrap; gap:5px 7px; max-width:100%; }
-.day-report .report-secondary .report-rarity-summary { color:var(--muted); font-size:.81rem; font-weight:400; line-height:1.45; display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
+.day-report .report-secondary :is(.report-rarity-summary,.report-expected-summary) { color:var(--muted); font-size:.81rem; font-weight:400; line-height:1.45; display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
 .day-report .report-secondary .report-rarity-chip { line-height:inherit; display:inline-flex; align-items:center; gap:5px; padding:2px 7px; border-radius:999px; border:1px solid color-mix(in srgb,var(--band-color) 35%,#a4aeb8); background:color-mix(in srgb,var(--band-color) 7%,white); color:var(--ink); font-size:.72rem; font-weight:650; }
 .day-report .report-rarity-swatch { width:8px; height:8px; border-radius:50%; background:var(--band-color); border:1px solid color-mix(in srgb,var(--band-color) 60%,#2a3743); }
 .day-report .report-metrics.metric-stack:has(>.metric:only-child) { grid-template-columns:123px; }
+.day-report .report-metrics.metric-stack:has(>.metric:nth-child(2):last-child) { grid-template-columns:repeat(2,123px); }
 @media(max-width:550px) {
   .day-report .day-report-header .report-identity:has(.report-warning) { flex-wrap:wrap; row-gap:5px; }
   .day-report .day-report-header .report-identity:has(.report-warning) .report-name { max-width:calc(100% - 45px); }
 }
 
 .day-report .report-secondary:has(.report-rarity-period){margin-top:8px}
-.day-report .report-rarity-summary:has(.report-rarity-period){flex-wrap:wrap;gap:5px 7px;max-width:100%}
+.day-report .site-meta:has(.report-expected-summary){align-items:center}
+.day-report :is(.report-rarity-summary,.report-expected-summary):has(.report-rarity-period){flex-wrap:wrap;gap:5px 7px;max-width:100%}
 .day-report .report-rarity-period{position:relative;display:inline-flex}
 .day-report .report-rarity-month{
   appearance:none;width:131px;max-width:none;min-height:0;margin:0;
