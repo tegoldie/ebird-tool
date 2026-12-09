@@ -232,14 +232,14 @@ async function loadAllSpeciesScores() {
     const grid = qs('.filter-grid');
     const speciesBlock = prepareChooseField(els.species,()=>state.species);
     const hotspotBlock = prepareChooseField(els.hotspot,()=>state.hotspot);
-    const choose = document.createElement('section');
-    choose.className = 'toolbar choose-toolbar';
-    const chooseGrid = document.createElement('div'); chooseGrid.className = 'choose-grid';
-    chooseGrid.append(speciesBlock,hotspotBlock); choose.append(chooseGrid);
-    grid.closest('.toolbar').after(choose);
+    const speciesFilter = document.createElement('div');
+    speciesFilter.className = 'choose-toolbar species-filter';
+    speciesFilter.append(speciesBlock);
+    grid.append(speciesFilter);
+    qs('.map-filters').append(els.region.closest('.filter-block'),hotspotBlock);
     grid.classList.add('main-filter-grid');
     bestMonthNote=document.createElement('p');bestMonthNote.id='bestMonthNote';bestMonthNote.className='best-month-note';bestMonthNote.hidden=true;
-    els.sort.closest('.control').after(bestMonthNote);
+    els.sort.closest('.month-filter-box').after(bestMonthNote);
     els.reports.addEventListener('toggle', event => {
       if (!day() || !event.target.matches('details')) return;
       records(); const detail = event.target;

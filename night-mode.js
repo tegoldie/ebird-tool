@@ -175,6 +175,14 @@
       panel.append(document.getElementById('mode-copy-'+mode).content.cloneNode(true));
       description.append(panel);
     }
+    description.addEventListener('click',event=>{
+      const link=event.target.closest('.mode-explanation-link');
+      if(!link)return;
+      const panel=document.getElementById(link.getAttribute('aria-controls'));
+      const open=panel.hidden;
+      panel.hidden=!open;
+      link.setAttribute('aria-expanded',String(open));
+    });
     modePanel.append(buttons,description);
     els.technicalInfoCard.after(modePanel);
     message=document.createElement('p');message.className='night-load-message hidden';message.setAttribute('role','status');modePanel.after(message);
@@ -190,7 +198,7 @@
   applyHashState=function(){const p=new URLSearchParams(location.hash.slice(1));if(p.get('mode')==='night'){pendingHash=p;state.hashReady=true}else original.applyHashState()};
   syncControls=function(){
     original.syncControls();syncModeButtons();
-    els.sort.closest('.filter-block').classList.toggle('hidden',active());
+    els.sort.closest('.month-filter-control').classList.toggle('hidden',active());
     els.threshold.closest('.best-hotspots-row').classList.toggle('hidden',active());
     qs('.filter-grid').classList.toggle('night-filter-grid',active());
     ordering?.classList.toggle('hidden',!active() || !state.species);
