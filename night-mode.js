@@ -17,7 +17,7 @@
   const reporting=s=>s.species.find(p=>p.name===state.species);
   let modePanel, message, ordering;
 
-  function defaultNightState(){return {region:'sydney-core',lastBroadRegion:'sydney-core',regionChoice:slug(subregions[0]),threshold:'off',sort:'overall',month:9,species:'',speciesReturn:null,hotspot:'',mapOpen:true,mapNeedsFit:true,focusSelectedHotspot:false,infoOpen:false,technicalInfoOpen:false,selectedSite:null,siteViews:{},siteDetails:{},hashReady:true,mapRenderToken:0,otherOpen:{},speciesOpen:{}}}
+  function defaultNightState(){return {region:'sydney-core',lastBroadRegion:'sydney-core',regionChoice:slug(subregions[0]),threshold:'off',sort:'overall',month:9,species:'',speciesReturn:null,hotspot:'',mapOpen:true,mapNeedsFit:true,focusSelectedHotspot:false,technicalInfoOpen:false,selectedSite:null,siteViews:{},siteDetails:{},hashReady:true,mapRenderToken:0,otherOpen:{},speciesOpen:{}}}
   async function loadNight(){
     if(night)return night;
     if(!loading)loading=fetchJson('data/night.json').then(data=>{
@@ -82,7 +82,7 @@
       if(token!==change)return;
       if(typeof clearLoadMessage==='function')clearLoadMessage();
       capture(active()?night:day);
-      const {infoOpen,technicalInfoOpen}=state;
+      const {technicalInfoOpen}=state;
       mode=next;
       if(active()){
         if(hash)readNightHash(hash);
@@ -90,7 +90,7 @@
       }else{state=day.state;sites=day.sites;speciesNames=day.speciesNames;
         if(birdMode)state.birdMode=birdMode;
       }
-      Object.assign(state,{infoOpen,technicalInfoOpen});
+      state.technicalInfoOpen=technicalInfoOpen;
       document.body.dataset.mode=mode;
       const view=active()?night:day;
       view.restoreViewport=!!view.viewport&&!state.mapNeedsFit;

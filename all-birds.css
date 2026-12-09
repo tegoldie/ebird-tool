@@ -154,9 +154,6 @@ body[data-mode=night] .bird-mode-magpie{filter:invert(1)}
 body[data-mode=night] .choose-toolbar .clear-hotspot-btn{background:var(--green);border-color:var(--green);color:#fff}
 body[data-mode=night] .choose-toolbar .clear-hotspot-btn:hover{background:#1b633c;border-color:#1b633c}
 body[data-mode=night] .choose-toolbar :is(button,input):focus-visible{outline-color:var(--ink)}
-[data-disclosure] .panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.disclosure-prompt{flex:none;margin-left:auto;color:var(--muted);font-size:.78rem;font-weight:400}
-body[data-mode=night] .disclosure-prompt{color:#a7b4c7}
 #infoPanel p{margin:0 0 .65em}
 #infoPanel p:last-child{margin-bottom:0}
 #infoPanel ul{margin:0 0 .65em;padding-left:1.35em}
