@@ -204,7 +204,7 @@
     els.threshold.closest('.best-hotspots-row').classList.toggle('hidden',active());
     qs('.filter-grid').classList.toggle('night-filter-grid',active());
     ordering?.classList.toggle('hidden',!active() || !state.species);
-    if(active()){els.monthControl.classList.add('hidden');els.resetSiteViews.classList.add('hidden')}
+    if(active())els.monthControl.classList.add('hidden');
   };
   renderSpeciesSuggestions=function(){
     if(!active())return original.renderSpeciesSuggestions();
