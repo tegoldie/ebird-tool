@@ -16,9 +16,10 @@ body[data-mode="night"] .main-filter-grid.night-filter-grid{grid-template-column
 .day-report .report-disclosure{flex:none;border:0;background:transparent;padding:0;color:var(--muted);font:600 .78rem/1.45 "Segoe UI",Arial,Helvetica,sans-serif;white-space:nowrap;cursor:pointer}
 .day-report .report-inline-score{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;font-size:.78rem;color:var(--muted)}
 .day-report .report-inline-score strong{font-size:.95rem;color:var(--ink);font-weight:650}
-.day-report .report-metrics.metric-stack{display:grid;grid-template-columns:repeat(3,123px);width:max-content;max-width:100%;min-width:0;gap:10px;margin-top:14px}
-.day-report .report-metric-row{display:flex;align-items:stretch;gap:16px;margin-top:14px}
-.day-report .report-metric-row .report-metrics{margin-top:0;flex:none}
+.day-report .report-metric-row{display:flex;align-items:center;gap:14px;margin-top:12px}
+.day-report .report-show-map{display:inline-flex;flex:none;align-items:center;gap:6px;min-height:34px;padding:5px 9px;border:1px solid #879097;border-radius:6px;background:#fff;color:#343a40;font:650 .8rem/1.4 "Segoe UI",Arial,sans-serif;white-space:nowrap;cursor:pointer}
+.day-report .report-show-map:hover{background:#f0f2f3}
+.day-report .report-show-map svg{width:15px;height:15px;flex:none}
 .day-report .header-monthly-profile{display:flex;flex:1;align-items:stretch;gap:3px;min-width:200px;max-width:200px;align-self:stretch;padding-top:8px}
 .day-report .header-month-column{display:flex;flex:1;min-width:0;flex-direction:column;justify-content:flex-end;padding:0;border:0;border-radius:3px;background:transparent;color:var(--muted);cursor:pointer}
 .day-report .header-month-track{display:flex;align-items:flex-end;height:44px}
@@ -27,8 +28,6 @@ body[data-mode="night"] .main-filter-grid.night-filter-grid{grid-template-column
 .day-report .header-month-column.active .header-month-fill{background:#102c50}
 .day-report .header-month-column.active .header-month-letter{color:#102c50;font-weight:700}
 .day-report .header-month-column:hover{background:#eaf3ff}
-.day-report .report-metrics>.metric{width:123px;min-width:0;text-align:right}
-.day-report .report-metrics>.location-chip>svg{justify-self:end}
 .day-report .site-action-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .day-report .site-action-row:empty{display:none}
 .day-report-open .day-report-header{border-bottom:1px solid var(--line)}
@@ -52,9 +51,8 @@ body[data-mode="night"] .main-filter-grid.night-filter-grid{grid-template-column
   .day-report .report-name{font-size:1rem}
   .day-report .report-identity{gap:8px}
   .day-report .report-month{width:117px;max-width:117px;font-size:.75rem;padding:6px}
-  .day-report .report-metrics.metric-stack{grid-template-columns:repeat(2,123px);gap:8px}
   .day-report .report-metric-row{flex-wrap:wrap;gap:12px}
-  .day-report .header-monthly-profile{flex-basis:100%;min-width:0;max-width:min(200px,100%);padding-top:0}
+  .day-report .report-metric-row .header-monthly-profile{flex:0 1 185px;min-width:0;max-width:min(185px,100%);padding-top:0}
 }
 @media(pointer:coarse){.day-report .report-month{min-height:44px}.day-report .report-sticky{height:68px;margin-bottom:-68px}}
 /* Shared compact chart geometry in both Day modes. */
@@ -207,7 +205,6 @@ body[data-mode=night] .toolbar .control :is(input,select){background:var(--panel
 .day-report .report-secondary :is(.report-rarity-summary,.report-expected-summary) { color:var(--muted); font-size:.81rem; font-weight:400; line-height:1.45; display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
 .day-report .report-secondary .report-rarity-chip { line-height:inherit; display:inline-flex; align-items:center; gap:5px; padding:2px 7px; border-radius:999px; border:1px solid color-mix(in srgb,var(--band-color) 35%,#a4aeb8); background:color-mix(in srgb,var(--band-color) 7%,white); color:var(--ink); font-size:.72rem; font-weight:650; }
 .day-report .report-rarity-swatch { width:8px; height:8px; border-radius:50%; background:var(--band-color); border:1px solid color-mix(in srgb,var(--band-color) 60%,#2a3743); }
-.day-report .report-metrics.metric-stack:has(>.metric:only-child) { grid-template-columns:123px; }
 @media(max-width:550px) {
   .day-report .day-report-header .report-identity:has(.report-warning) { flex-wrap:wrap; row-gap:5px; }
   .day-report .day-report-header .report-identity:has(.report-warning) .report-name { max-width:calc(100% - 45px); }
