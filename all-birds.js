@@ -121,7 +121,7 @@ async function loadAllSpeciesScores() {
         if (openedCard.isConnected) {
           const stickyHeader = openedCard.closest('.day-report')?.querySelector('.report-sticky');
           const topOffset = stickyHeader && getComputedStyle(stickyHeader).position === 'sticky'
-            ? stickyHeader.offsetHeight + 12 : 12;
+            ? stickyHeader.offsetHeight + filterHeight + 12 : filterHeight + 12;
           openedCard.style.scrollMarginTop = `${topOffset}px`;
           const root = document.documentElement;
           const targetScrollTop = window.scrollY + openedCard.getBoundingClientRect().top - topOffset;
@@ -438,27 +438,72 @@ async function loadAllSpeciesScores() {
     return `<article class="site-card site-card-open day-report day-report-open" data-report-id="${site.id}"><div class="report-sticky" aria-hidden="true">${identity(site,view,rank,{sticky:true})}<div class="sticky-full-name" hidden>${esc(hotspotIdentity(site).name)}</div></div>${header(site,view,rank,true)}<div class="day-report-body"><section class="section">${remainingFlags.length?`<div class="badges hotspot-warnings">${remainingFlags.map(f=>`<span class="badge badge-orange">${esc(f)}</span>`).join('')}</div>`:''}<p class="section-caption">${thresholdNote()}</p><div class="species-grid">${rows.slice(0,count).map(row=>card(row,view.month,site)).join('')}${preview}</div><p class="section-caption darker-card-caption">${darkerCardNote()}</p><button class="btn show-more-species" type="button" data-load-more onclick="showMoreBirds('${site.id}')" ${count>=rows.length?'hidden':''}>Show more ↓</button><span class="load-status" role="status" aria-live="polite"></span></section></div><section class="section supporting-section"><details class="supporting" data-supporting-site="${site.id}" ${moreOpen?'open data-loaded="true"':''}><summary><span class="more-species-label">More Species - ${moreOpen?'hide':'show'}</span></summary><div class="supporting-content">${moreOpen?supportingContent(site,supporting):''}</div></details></section></article>`;
   };
 
-  let gridObserver, headerObserver;
-  function watchReports() {
-    gridObserver?.disconnect(); headerObserver?.disconnect();
-    gridObserver = new ResizeObserver(entries => entries.forEach(entry => fillGrid(entry.target.closest('.day-report'))));
+  const filterBar = qs('#activeFilterBar');
+  const workspace = qs('#modeWorkspace');
+  let filterAnchor, filterHeight = 0, gridObserver, headerObserver;
+  function measureFilterBar() {
+    const height = filterBar.offsetHeight;
+    if (height === filterHeight) return;
+    filterHeight = height;
+    workspace.style.setProperty('--active-filter-height', `${height}px`);
+    watchReportHeaders();
+  }
+  function updateFilterBar() {
+    filterBar.hidden = !day() || !filterAnchor || filterAnchor.getBoundingClientRect().bottom > 0;
+    workspace.classList.toggle('sticky-hotspot-filter', !filterBar.hidden && !!state.hotspot);
+    measureFilterBar();
+  }
+  window.addEventListener('scroll', updateFilterBar, {passive:true});
+  window.addEventListener('resize', updateFilterBar);
+  new ResizeObserver(measureFilterBar).observe(filterBar);
+  function renderActiveFilters() {
+    const site = state.hotspot && sites.find(item => item.id === state.selectedSite);
+    const tag = (label,value) => {
+      const kind = label.toLowerCase();
+      return `<span class="active-filter-tag"><span class="active-filter-kind">${label}</span><strong>${esc(value)}</strong><button type="button" data-clear-filter="${kind}" aria-label="Clear ${kind}">×</button></span>`;
+    };
+    filterAnchor = site ? els.hotspot.closest('.filter-block')
+      : state.species ? els.species.closest('.filter-block') : null;
+    const tags = (state.species ? tag('Species',state.species) : '') + (site ? tag('Hotspot',hotspotIdentity(site).name) : '');
+    if (filterBar.dataset.tags !== tags) {
+      filterBar.dataset.tags = tags;
+      filterBar.innerHTML = tags;
+    }
+    updateFilterBar();
+  }
+  filterBar.addEventListener('click', event => {
+    const kind = event.target.closest('[data-clear-filter]')?.dataset.clearFilter;
+    if (!kind) return;
+    if (kind === 'species') clearSpecies();
+    else clearHotspot();
+    const remaining = !filterBar.hidden && filterBar.querySelector('button');
+    (remaining || (kind === 'species' ? els.species : els.hotspot)).focus({preventScroll:true});
+  });
+  function watchReportHeaders() {
+    headerObserver?.disconnect();
     headerObserver = new IntersectionObserver(entries => entries.forEach(entry => {
-      const article=entry.target.closest('.day-report'), sticky=article.querySelector('.report-sticky');
-      const stuck=entry.boundingClientRect.bottom<=0;
-      sticky.classList.toggle('is-stuck',stuck);sticky.setAttribute('aria-hidden',String(!stuck));
-      sticky.inert=!stuck;
-    }), {threshold:[0,1]});
+      const sticky = entry.target.closest('.day-report').querySelector('.report-sticky');
+      const stuck = !workspace.classList.contains('sticky-hotspot-filter') && entry.boundingClientRect.bottom <= filterHeight;
+      sticky.classList.toggle('is-stuck',stuck);
+      sticky.setAttribute('aria-hidden',String(!stuck));
+      sticky.inert = !stuck;
+    }), {rootMargin:`-${filterHeight}px 0px 0px 0px`,threshold:[0,1]});
+    els.reports.querySelectorAll('.day-report-open .day-report-header .report-identity').forEach(header => headerObserver.observe(header));
+  }
+  function watchReports() {
+    gridObserver?.disconnect();
+    gridObserver = new ResizeObserver(entries => entries.forEach(entry => fillGrid(entry.target.closest('.day-report'))));
     els.reports.querySelectorAll('.day-report-open').forEach(article => {
-      const sticky=article.querySelector('.report-sticky');sticky.inert=true;
-      headerObserver.observe(article.querySelector('.day-report-header .report-identity'));
+      article.querySelector('.report-sticky').inert = true;
       gridObserver.observe(article.querySelector('.species-grid'));
       fillGrid(article);
     });
+    watchReportHeaders();
   }
   renderReports = function(rows) {
     records();
     els.reports.querySelectorAll('details[data-species-key]').forEach(d => {state.reportDisclosures[d.dataset.speciesKey]=d.open;});
     els.reports.innerHTML = rows.map((site,i)=>siteHtml(site,i+1)).join('') || '<p class="empty">No matching sites.</p>';
-    restoreDisclosures(els.reports); watchReports();
+    restoreDisclosures(els.reports); renderActiveFilters(); watchReports();
   };
 })();

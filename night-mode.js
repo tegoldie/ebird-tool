@@ -7,6 +7,7 @@
   const day = {state, speciesNames, sites:null, viewport:null, details:[], scroll:0};
   let mode='day', night=null, loading=null, change=0, busy=false, pendingHash=null, shellReady=false;
   const pendingDay=new Set();
+  const modeWorkspace=document.getElementById('modeWorkspace');
   const nightModeLink=document.getElementById('nightModeLink');
   const nightModeLinkText=nightModeLink.querySelector('.night-mode-link-text');
   let mapOwner='day';
@@ -117,6 +118,7 @@
   function syncModeButtons(){
     if(!modePanel)return;
     const selected=active()?'night':state.birdMode||'rare';
+    modeWorkspace.dataset.birdsMode=selected;
     nightModeLink.setAttribute('href',active()?'#':'#mode=night');
     nightModeLink.setAttribute('aria-disabled',String(busy||!shellReady));
     nightModeLinkText.textContent=active()?'Day mode':'Night mode';
@@ -158,7 +160,7 @@
       button.dataset.birdMode=choice;
       button.innerHTML=icons[choice];
       const title=document.createElement('span');
-      title.textContent=modeLabels[choice];
+      title.textContent=modeLabels[choice].replace(' Mode','');
       button.append(title);
       button.addEventListener('click',async()=>{
         if(active())await setMode('day',{birdMode:choice});
@@ -186,7 +188,7 @@
       }
     });
     modePanel.append(buttons,description);
-    els.technicalInfoCard.after(modePanel);
+    modeWorkspace.prepend(modePanel);
     message=document.createElement('p');message.className='night-load-message hidden';message.setAttribute('role','status');modePanel.after(message);
     syncModeButtons();
     ordering=document.createElement('p');ordering.id='nightOrdering';ordering.className='night-ordering hidden';els.reports.before(ordering);
