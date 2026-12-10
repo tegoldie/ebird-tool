@@ -244,6 +244,13 @@ body[data-mode=night] .toolbar .control :is(input,select){background:var(--panel
   .map-filters{grid-template-columns:auto minmax(0,1fr);column-gap:10px}
   .map-filters>.choose-control{grid-column:2}
   .map-legend-controls .legend-title{flex-basis:100%}
+  .day-report .report-secondary .report-rarity-summary{font-size:.74rem;gap:5px 3px}
+  .day-report .report-secondary .report-rarity-chip{padding-inline:4px;gap:4px}
+  .day-report .report-rarity-summary .report-rarity-month{width:103px;padding-inline:5px 15px;font-size:.72rem}
+  .day-report .report-rarity-summary .report-rarity-period::after{right:5px}
+  @supports(field-sizing:content){
+    .day-report .report-rarity-summary .report-rarity-month{field-sizing:content;width:auto}
+  }
 }
 
 .mode-workspace{
