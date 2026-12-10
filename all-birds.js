@@ -33,10 +33,31 @@ function hotspotIdentity(site) {
       warnings.add('Vague location');
       return '';
     }).trim();
-  if (site.checklists <= 20) warnings.add('Limited data');
+  if (Number.isFinite(site.checklists) && site.checklists <= 20) warnings.add('Limited data');
   if (site.flags?.includes(singleObserverFlag)) warnings.add('All data from one observer');
   return {name, warnings: [...warnings]};
 }
+function reportWarnings(labels) {
+  return labels.map(label => `<span class="badge badge-orange report-warning">${esc(label)}</span>`).join('');
+}
+function reportIdentity(site,{sticky=false,monthControl=""}={}) {
+  const {name: displayName, warnings: labels} = hotspotIdentity(site);
+  const name = esc(displayName);
+  const warnings = sticky ? '' : reportWarnings(labels);
+  return `<div class="report-identity">${sticky?'':`<button class="report-collapse-arrow" type="button" aria-expanded="${!!state.siteDetails[site.id]}" aria-label="${state.siteDetails[site.id]?'Collapse':'Expand'} ${name}" onclick="toggleSiteDetails('${site.id}')"><svg class="report-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`}<h2 class="report-name">${sticky
+    ? `<button type="button" data-sticky-name aria-expanded="false" title="${name}">${name}</button>` : name}</h2>${warnings}${monthControl}</div>`;
+}
+
+function reportLocationDetails(site,count,label) {
+  const region = esc(regionDisplayName(site.region));
+  const ebird = `<a href="https://ebird.org/hotspot/${site.id}" target="_blank" rel="noopener noreferrer">eBird link</a>`;
+  return `<div class="site-meta report-location-details"><span>${region}</span> <span class="report-location-item"><span aria-hidden="true">·</span> <span class="report-checklist-count">${count.toLocaleString('en-AU')} ${esc(label)}</span></span> <span class="report-location-item"><span aria-hidden="true">·</span> ${ebird}</span></div>`;
+}
+function reportMapButton(site) {
+  const svg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>';
+  return `<button class="report-show-map" type="button" onclick="showSingleHotspot('${site.id}')">${svg}<span>Show on map</span></button>`;
+}
+let syncReportHeadings;
 async function loadAllSpeciesScores() {
   const data = await fetchJson('data/all-species-scores.json');
   if (data.version !== 1 || !data.scores) throw new Error('Invalid All Species Score data');
@@ -257,8 +278,7 @@ async function loadAllSpeciesScores() {
       }
     }, true);
     els.reports.addEventListener('click', event => {
-      if (!day()) return;
-      const chip = event.target.closest('[data-supporting-species]');
+      const chip = day() && event.target.closest('[data-supporting-species]');
       if (chip) {
         const detail = chip.closest('details[data-supporting-site]');
         if (chip.getAttribute('aria-pressed') !== 'true') setSupportingCard(detail, chip.dataset.supportingSpecies);
@@ -398,16 +418,6 @@ async function loadAllSpeciesScores() {
       return `<button class="header-month-column ${annual?'all-months-column ':''}${selected?'active':''}" type="button" aria-pressed="${selected}" aria-label="${label}: ${fmtScore(value)}. ${annual||selected?'Show hotspot in Average month':`Show hotspot in ${label}`}" onclick="${annual||selected?'resetSiteMonth':'setSiteMonth'}('${site.id}'${annual||selected?'':`,${i+1}`})"><span class="header-month-tip" role="tooltip">${label} · ${fmtScore(value)}</span><span class="header-month-track"><span class="header-month-fill" style="height:${value/peak*100}%"></span></span><span class="header-month-letter">${annual?'Avg':MONTHS[i][0]}</span></button>`;
     }).join('')}</div>`;
   }
-  function reportWarnings(labels) {
-    return labels.map(label => `<span class="badge badge-orange report-warning">${esc(label)}</span>`).join('');
-  }
-  function identity(site,view,rank,{sticky=false}={}) {
-    const {name: displayName, warnings: labels} = hotspotIdentity(site);
-    const name = esc(displayName);
-    const warnings = sticky ? '' : reportWarnings(labels);
-    return `<div class="report-identity">${sticky?'':`<button class="report-collapse-arrow" type="button" aria-expanded="${!!state.siteDetails[site.id]}" aria-label="${state.siteDetails[site.id]?'Collapse':'Expand'} ${esc(site.name)}" onclick="toggleSiteDetails('${site.id}')"><svg class="report-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`}<h2 class="report-name">${sticky
-      ? `<button type="button" data-sticky-name aria-expanded="false" title="${name}">${name}</button>` : name}</h2>${warnings}${sticky ? monthChip(site,view) : ''}</div>`;
-  }
   function header(site,view,rank,open) {
     const points = fmtScore(view.score);
     const band = rarityBands.find(band => view.score >= band.minimum);
@@ -415,15 +425,8 @@ async function loadAllSpeciesScores() {
     const score = isAllBirds()
       ? `<span class="report-expected-summary"><span><b>${points}</b> ${speciesScoreName()} in</span>${reportMonthChip(site,view)}</span>`
       : `<span class="report-rarity-summary"><span class="report-rarity-chip" style="--band-color:${band.color}"><span class="report-rarity-swatch" aria-hidden="true"></span>${category}</span> <span class="report-rarity-count">${points} total rarity points in</span>${reportMonthChip(site,view)}</span>`;
-    const region = `<span>${esc(regionDisplayName(site.region))}</span>`;
-    const checklistCount = `<span class="report-checklist-count">${view.checklists.toLocaleString()} ${esc(view.checklistLabel.toLowerCase())}</span>`;
-    const ebirdLink = `<a href="https://ebird.org/hotspot/${site.id}" target="_blank" rel="noopener noreferrer">eBird link</a>`;
-    const locationDetails = open
-      ? `<div class="site-meta report-location-details">${region} <span class="report-location-item"><span aria-hidden="true">·</span> ${checklistCount}</span> <span class="report-location-item"><span aria-hidden="true">·</span> ${ebirdLink}</span></div>`
-      : '';
-    const svg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>';
-    return `<header class="day-report-header"><button class="header-toggle-hit" type="button" aria-expanded="${open}" aria-label="${open?'Collapse':'Expand'} ${esc(site.name)}" onclick="toggleSiteDetails('${site.id}')"></button>${identity(site,view,rank)}<div class="report-secondary"><div class="report-inline-score">${score}</div></div>${open
-      ? `<div class="report-metric-row"><button class="report-show-map" type="button" onclick="showSingleHotspot('${site.id}')">${svg}<span>Show on map</span></button>${headerMonthlyProfile(site,view)}</div>${locationDetails}` : ''}</header>`;
+    return `<header class="day-report-header"><button class="header-toggle-hit" type="button" aria-expanded="${open}" aria-label="${open?'Collapse':'Expand'} ${esc(site.name)}" onclick="toggleSiteDetails('${site.id}')"></button>${reportIdentity(site)}<div class="report-secondary"><div class="report-inline-score">${score}</div></div>${open
+      ? `<div class="report-metric-row">${reportMapButton(site)}${headerMonthlyProfile(site,view)}</div>${reportLocationDetails(site,view.checklists,view.checklistLabel.toLowerCase())}` : ''}</header>`;
   }
   siteHtml = function(site,rank) {
     records(); const view = siteDisplayView(site), open = !!state.siteDetails[site.id];
@@ -434,7 +437,7 @@ async function loadAllSpeciesScores() {
     const selected = moreOpen && supporting.find(row => row.sp.name === supportingSelections.get(site.id));
     const preview = selected ? card({...selected, supporting:true}, view.month, site) : '';
     const remainingFlags = (site.flags || []).filter(flag => flag !== singleObserverFlag);
-    return `<article class="site-card site-card-open day-report day-report-open" data-report-id="${site.id}"><div class="report-sticky" aria-hidden="true">${identity(site,view,rank,{sticky:true})}<div class="sticky-full-name" hidden>${esc(hotspotIdentity(site).name)}</div></div>${header(site,view,rank,true)}<div class="day-report-body"><section class="section">${remainingFlags.length?`<div class="badges hotspot-warnings">${remainingFlags.map(f=>`<span class="badge badge-orange">${esc(f)}</span>`).join('')}</div>`:''}<p class="section-caption">${thresholdNote()}</p><div class="species-grid">${rows.slice(0,count).map(row=>card(row,view.month,site)).join('')}${preview}</div><p class="section-caption darker-card-caption">${darkerCardNote()}</p><button class="btn show-more-species" type="button" data-load-more onclick="showMoreBirds('${site.id}')" ${count>=rows.length?'hidden':''}>Show more ↓</button><span class="load-status" role="status" aria-live="polite"></span></section></div><section class="section supporting-section"><details class="supporting" data-supporting-site="${site.id}" ${moreOpen?'open data-loaded="true"':''}><summary><span class="more-species-label">More Species - ${moreOpen?'hide':'show'}</span></summary><div class="supporting-content">${moreOpen?supportingContent(site,supporting):''}</div></details></section></article>`;
+    return `<article class="site-card site-card-open day-report day-report-open" data-report-id="${site.id}"><div class="report-sticky" aria-hidden="true">${reportIdentity(site,{sticky:true,monthControl:monthChip(site,view)})}<div class="sticky-full-name" hidden>${esc(hotspotIdentity(site).name)}</div></div>${header(site,view,rank,true)}<div class="day-report-body"><section class="section">${remainingFlags.length?`<div class="badges hotspot-warnings">${remainingFlags.map(f=>`<span class="badge badge-orange">${esc(f)}</span>`).join('')}</div>`:''}<p class="section-caption">${thresholdNote()}</p><div class="species-grid">${rows.slice(0,count).map(row=>card(row,view.month,site)).join('')}${preview}</div><p class="section-caption darker-card-caption">${darkerCardNote()}</p><button class="btn show-more-species" type="button" data-load-more onclick="showMoreBirds('${site.id}')" ${count>=rows.length?'hidden':''}>Show more ↓</button><span class="load-status" role="status" aria-live="polite"></span></section></div><section class="section supporting-section"><details class="supporting" data-supporting-site="${site.id}" ${moreOpen?'open data-loaded="true"':''}><summary><span class="more-species-label">More Species - ${moreOpen?'hide':'show'}</span></summary><div class="supporting-content">${moreOpen?supportingContent(site,supporting):''}</div></details></section></article>`;
   };
 
   const filterBar = qs('#activeFilterBar');
@@ -448,7 +451,7 @@ async function loadAllSpeciesScores() {
     watchReportHeaders();
   }
   function updateFilterBar() {
-    filterBar.hidden = !day() || !filterAnchor || filterAnchor.getBoundingClientRect().bottom > 0;
+    filterBar.hidden = !filterAnchor || filterAnchor.getBoundingClientRect().bottom > 0;
     measureFilterBar();
   }
   window.addEventListener('scroll', updateFilterBar, {passive:true});
@@ -486,22 +489,28 @@ async function loadAllSpeciesScores() {
       sticky.setAttribute('aria-hidden',String(!stuck));
       sticky.inert = !stuck;
     }), {rootMargin:`-${filterHeight}px 0px 0px 0px`,threshold:[0,1]});
-    els.reports.querySelectorAll('.day-report-open .day-report-header .report-identity').forEach(header => headerObserver.observe(header));
+    els.reports.querySelectorAll('.day-report-open .day-report-header .report-identity').forEach(header => {
+      header.closest('.day-report').querySelector('.report-sticky').inert = true;
+      headerObserver.observe(header);
+    });
   }
+  syncReportHeadings = function() {
+    renderActiveFilters();
+    watchReportHeaders();
+  };
   function watchReports() {
     gridObserver?.disconnect();
     gridObserver = new ResizeObserver(entries => entries.forEach(entry => fillGrid(entry.target.closest('.day-report'))));
     els.reports.querySelectorAll('.day-report-open').forEach(article => {
-      article.querySelector('.report-sticky').inert = true;
       gridObserver.observe(article.querySelector('.species-grid'));
       fillGrid(article);
     });
-    watchReportHeaders();
+    syncReportHeadings();
   }
   renderReports = function(rows) {
     records();
     els.reports.querySelectorAll('details[data-species-key]').forEach(d => {state.reportDisclosures[d.dataset.speciesKey]=d.open;});
     els.reports.innerHTML = rows.map((site,i)=>siteHtml(site,i+1)).join('') || '<p class="empty">No matching sites.</p>';
-    restoreDisclosures(els.reports); renderActiveFilters(); watchReports();
+    restoreDisclosures(els.reports); watchReports();
   };
 })();

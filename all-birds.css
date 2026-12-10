@@ -286,7 +286,7 @@ body[data-mode=night] .toolbar .control :is(input,select){background:var(--panel
   display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;padding:7px 16px;
   background:#f1f7f7;border-bottom:1px solid #c7d9d6;box-shadow:0 2px 4px #17202612
 }
-.active-filter-bar[hidden],body[data-mode=night] .active-filter-slot{display:none}
+.active-filter-bar[hidden]{display:none}
 .active-filter-tag{
   display:inline-flex;align-items:center;min-width:0;max-width:100%;gap:6px;padding-left:8px;
   border:1px solid #c3d5da;border-radius:6px;background:#fff;color:var(--ink);font-size:.78rem

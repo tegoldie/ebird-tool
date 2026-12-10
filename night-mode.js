@@ -10,6 +10,7 @@
   const modeWorkspace=document.getElementById('modeWorkspace');
   const nightModeLink=document.getElementById('nightModeLink');
   const nightModeLinkText=nightModeLink.querySelector('.night-mode-link-text');
+  const nightModeLinkIcon=nightModeLink.querySelector('.night-mode-link-icon');
   let mapOwner='day';
   const number=n=>Number(n).toLocaleString('en-AU');
   const date=s=>new Date(s+'T12:00:00').toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'});
@@ -35,13 +36,14 @@
     if(subregions.some(r=>slug(r)===p.get('sub')))s.regionChoice=p.get('sub');
     if(night.data.species.includes(p.get('sp')))s.species=p.get('sp');
     const selected=night.sites.find(h=>h.id===p.get('h'));
-    if(selected){s.hotspot=selected.name;s.selectedSite=selected.id;s.siteDetails[selected.id]=true}
+    if(selected){s.hotspot=selected.name;s.selectedSite=selected.id;s.siteDetails[selected.id]=true;applyHotspotRegion(selected)}
     const ids=new Set(night.sites.map(h=>h.id));
     (p.get('open')||'').split(',').filter(id=>ids.has(id)).slice(0,100).forEach(id=>s.siteDetails[id]=true);
   }
   function writeNightHash(){
-    const p=new URLSearchParams({mode:'night',r:state.region});
-    if(state.region==='choose-region')p.set('sub',state.regionChoice);
+    const region=state.hotspotRegionReturn||state;
+    const p=new URLSearchParams({mode:'night',r:region.region});
+    if(region.region==='choose-region')p.set('sub',region.regionChoice);
     if(state.species)p.set('sp',state.species);
     if(state.hotspot)p.set('h',state.selectedSite);
     const open=Object.keys(state.siteDetails).filter(id=>state.siteDetails[id]);
@@ -85,8 +87,8 @@
       const {technicalInfoOpen}=state;
       mode=next;
       if(active()){
-        if(hash)readNightHash(hash);
         state=night.state;sites=night.sites;speciesNames=night.data.species;
+        if(hash)readNightHash(hash);
       }else{state=day.state;sites=day.sites;speciesNames=day.speciesNames;
         if(birdMode)state.birdMode=birdMode;
       }
@@ -129,6 +131,7 @@
     nightModeLink.setAttribute('href',active()?'#':'#mode=night');
     nightModeLink.setAttribute('aria-disabled',String(busy||!shellReady));
     nightModeLinkText.textContent=active()?'Day mode':'Night mode';
+    nightModeLinkIcon.textContent=active()?'☀':'☾';
     for(const button of modePanel.querySelectorAll('[data-bird-mode]')){
       button.disabled=busy||!shellReady;
       button.setAttribute('aria-pressed',String(button.dataset.birdMode===selected));
@@ -266,12 +269,17 @@
     return `<article class="species-card ${state.species===sp.name?'species-card-focal':''}"><div class="species-top ${image?'has-photo':''}">${photo}<div class="species-name">${esc(sp.name)}</div><div class="probability">${number(sp.checklists)}<small>${sp.checklists===1?'checklist':'checklists'}</small></div></div><details data-night-species="${esc(key)}" ${state.speciesOpen[key]?'open':''}><summary>More details</summary><div class="detail-row night-date"><span>Last recorded <b>${date(sp.last)}</b></span></div>${credit}</details></article>`;
   }
   function siteHtml(site){
-    const open=!!state.siteDetails[site.id],count=nocturnalCount(site),focal=reporting(site);
-    const metrics=`<div class="night-total metric"><strong>${number(site.lists)}</strong><span>Total night checklists</span></div><div class="night-count">${focal?`<strong>${number(focal.checklists)}</strong> checklists<br>reporting ${esc(focal.name)}`:`<strong>${count}</strong> nocturnal<br>species recorded`}</div>`;
-    if(!open)return `<article class="site-card site-card-collapsed"><button class="site-collapse-head night-head" type="button" onclick="toggleSiteDetails('${site.id}')"><div><h2 class="site-collapse-title">${esc(site.name)}</h2><div class="site-collapse-meta">${esc(regionDisplayName(site.region))}</div></div>${metrics}<span class="site-collapse-prompt">Show details ↓</span></button></article>`;
-    const main=site.species.filter(p=>night.preset.has(p.name)),other=site.species.filter(p=>!night.preset.has(p.name));
+    const open=!!state.siteDetails[site.id], count=nocturnalCount(site), focal=reporting(site);
+    const name=esc(hotspotIdentity(site).name);
+    const speciesCount=focal?.checklists||0;
+    const score=state.species
+      ? `<strong>${number(speciesCount)}</strong> night checklist${speciesCount===1?'':'s'} reporting ${esc(state.species)}`
+      : `<strong>${number(count)}</strong> nocturnal species recorded`;
+    const header=`<header class="day-report-header"><button class="header-toggle-hit" type="button" aria-expanded="${open}" aria-label="${open?'Collapse':'Expand'} ${name}" onclick="toggleSiteDetails('${site.id}')"></button>${reportIdentity(site)}<div class="report-secondary"><div class="report-inline-score">${score}</div></div>${open?`<div class="report-metric-row">${reportMapButton(site)}</div>${reportLocationDetails(site,site.lists,site.lists===1?'night checklist':'night checklists')}`:''}</header>`;
+    if(!open)return `<article class="site-card day-report night-report" data-report-id="${site.id}">${header}</article>`;
+    const main=site.species.filter(p=>night.preset.has(p.name)), other=site.species.filter(p=>!night.preset.has(p.name));
     const otherExpanded=state.otherOpen[site.id]??other.some(p=>p.name===state.species);
-    return `<article class="site-card site-card-open"><header class="site-header night-header"><div class="site-title-toggle" role="button" tabindex="0" aria-label="Collapse ${esc(site.name)}" onclick="if(!event.target.closest('a,button'))toggleSiteDetails('${site.id}')" onkeydown="if((event.key==='Enter'||event.key===' ')&&!event.target.closest('a,button')){event.preventDefault();toggleSiteDetails('${site.id}')}"><h1 class="site-title">${esc(site.name)}</h1><div class="site-meta"><span>${esc(regionDisplayName(site.region))}</span><a href="https://ebird.org/hotspot/${site.id}" target="_blank" rel="noopener noreferrer">eBird link</a></div></div><div class="site-header-side"><button class="site-hide-details" type="button" onclick="toggleSiteDetails('${site.id}')">Hide details ↑</button>${state.hotspot?'':`<div class="site-action-row"><button class="btn site-location-action" type="button" onclick="showSingleHotspot('${site.id}')">See hotspot location</button></div>`}<div class="night-metrics">${metrics}</div></div></header><section class="section"><p class="section-note">Ordered by number of night checklists reporting each species</p>${main.length?`<div class="species-grid">${main.map(p=>speciesCard(p,site)).join('')}</div>`:'<p class="empty">No nocturnal species were recorded.</p>'}${other.length?`<details class="supporting night-other" data-night-other="${site.id}" ${otherExpanded?'open':''}><summary><span class="more-species-label">More Species - ${otherExpanded?'hide':'show'}</span><span>${other.length} other species</span></summary><div class="chip-wrap">${other.map(p=>`<span class="species-chip ${state.species===p.name?'night-focal':''}">${esc(p.name)} <b>${number(p.checklists)} ${p.checklists===1?'checklist':'checklists'}</b></span>`).join('')}</div></details>`:''}</section></article>`;
+    return `<article class="site-card site-card-open day-report day-report-open night-report" data-report-id="${site.id}"><div class="report-sticky" aria-hidden="true">${reportIdentity(site,{sticky:true})}<div class="sticky-full-name" hidden>${name}</div></div>${header}<section class="section"><div class="species-grid">${main.length?main.map(p=>speciesCard(p,site)).join(''):'<p class="empty">No nocturnal species were recorded.</p>'}</div>${other.length?`<details class="supporting night-other" data-night-other="${site.id}" ${otherExpanded?'open':''}><summary><span class="more-species-label">More Species - ${otherExpanded?'hide':'show'}</span><span>${other.length} other species</span></summary><div class="chip-wrap">${other.map(p=>`<span class="species-chip ${state.species===p.name?'night-focal':''}">${esc(p.name)} <b>${number(p.checklists)}</b></span>`).join('')}</div></details>`:''}</section></article>`;
   }
   function renderMap(rows){
     if(state.mapNeedsFit)night.restoreViewport=false;
@@ -288,7 +296,7 @@
       [...rows].sort((a,b)=>(selectedSpecies?reporting(a)?.checklists||0:nocturnalCount(a))-(selectedSpecies?reporting(b)?.checklists||0:nocturnalCount(b))).forEach(site=>{
         if(!Number.isFinite(site.x)||!Number.isFinite(site.y))return;
         const n=selectedSpecies?reporting(site)?.checklists||0:nocturnalCount(site),color=n>=6?'red':n>=3?'yellow':n>=1?'#1e3a8a':'white';
-        L.circleMarker([site.y,site.x],{radius:6,color:color==='white'?'#111':color,weight:2,fill:true,fillColor:color,fillOpacity:.9}).addTo(window.__siteMarkerLayer).bindTooltip(`${esc(site.name)} - ${number(n)} ${selectedSpecies?'reporting checklists':'nocturnal species'}`).on('click',()=>{selectHotspot(site,{fromMap:true});els.reports.scrollIntoView({behavior:'smooth',block:'start'})});bounds.push([site.y,site.x]);
+        L.circleMarker([site.y,site.x],{radius:6,color:color==='white'?'#111':color,weight:2,fill:true,fillColor:color,fillOpacity:.9}).addTo(window.__siteMarkerLayer).bindTooltip(`${esc(hotspotIdentity(site).name)} - ${number(n)} ${selectedSpecies?'reporting checklists':'nocturnal species'}`).on('click',()=>{selectHotspot(site,{fromMap:true});els.reports.scrollIntoView({behavior:'smooth',block:'start'})});bounds.push([site.y,site.x]);
       });
       const selected=state.hotspot?rows.find(s=>s.id===state.selectedSite):null;
       if(selected)L.circleMarker([selected.y,selected.x],{radius:11,color:'black',weight:3,opacity:1,fill:false,interactive:false}).addTo(window.__siteSelectionLayer);
@@ -304,9 +312,10 @@
     if(pendingHash){const p=pendingHash;pendingHash=null;els.reports.innerHTML='<p class="empty" role="status">Loading night records…</p>';setMode('night',{hash:p});return}
     if(!active()){original.render();return}
     syncControls();const rows=filteredSites();
-    els.summary.textContent=state.hotspot&&rows.length?'1 hotspot selected':`${number(rows.length)} hotspot${rows.length===1?'':'s'} shown`;
+    els.summary.textContent=hotspotResultSummary(rows.length);
     ordering.textContent=state.species?`Ordered by number of night checklists reporting ${state.species}`:'';
     els.reports.innerHTML=rows.map(siteHtml).join('')||'<p class="empty">No matching night records.</p>';
+    syncReportHeadings();
     renderMap(state.hotspot?hotspotMapSites():rows);renderSpeciesSuggestions();renderHotspotSuggestions();writeNightHash();
   };
   window.BirdFinderModes={setMode,get mode(){return mode},get busy(){return busy},get night(){return night},day};

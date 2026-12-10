@@ -33,3 +33,16 @@ body[data-mode=night] .technical-meta>div{background:#1b2940;color:var(--ink)}
 .night-documentation{max-width:940px;padding:16px}
 .night-documentation h2{margin:0 0 10px;font-size:1.1rem}
 @media(max-width:760px){.night-documentation{padding:14px 12px}}
+
+body[data-mode=night] .mode-workspace .bird-mode-buttons button{
+  background:#f2bc4f;border-color:#d5a443;color:#252017;font-weight:700
+}
+body[data-mode=night] .mode-workspace .bird-mode-buttons button:hover{background:#ffd47b}
+body[data-mode=night] .night-report .report-show-map{background:var(--panel);border-color:#7c899b;color:var(--ink)}
+body[data-mode=night] .night-report .report-show-map:hover{background:#253853}
+body[data-mode=night] .night-report .report-inline-score strong{color:var(--ink)}
+body[data-mode=night] .night-report .report-identity .report-warning{background:#372a20;border-color:#b27837;color:#ffd69d}
+body[data-mode=night] .active-filter-bar{background:#1a2941;border-color:var(--line)}
+body[data-mode=night] .active-filter-tag{background:var(--panel);border-color:#52637d}
+body[data-mode=night] .active-filter-tag button{background:#1d2b43;border-color:#52637d}
+body[data-mode=night] .active-filter-tag button:hover{background:#2c3c57}
