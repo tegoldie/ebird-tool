@@ -460,13 +460,13 @@ async function loadAllSpeciesScores() {
   new ResizeObserver(measureFilterBar).observe(filterBar);
   function renderActiveFilters() {
     const site = state.hotspot && sites.find(item => item.id === state.selectedSite);
-    const tag = (label,value) => {
-      const kind = label.toLowerCase();
+    const tag = (kind,value) => {
+      const label = kind === 'hotspot' ? 'Selected hotspot' : 'Species';
       return `<span class="active-filter-tag"><span class="active-filter-kind">${label}</span><strong>${esc(value)}</strong><button type="button" data-clear-filter="${kind}" aria-label="Clear ${kind}">×</button></span>`;
     };
     filterAnchor = site ? els.hotspot.closest('.filter-block')
       : state.species ? els.species.closest('.filter-block') : null;
-    const tags = (state.species ? tag('Species',state.species) : '') + (site ? tag('Hotspot',hotspotIdentity(site).name) : '');
+    const tags = (state.species ? tag('species',state.species) : '') + (site ? tag('hotspot',hotspotIdentity(site).name) : '');
     if (filterBar.dataset.tags !== tags) {
       filterBar.dataset.tags = tags;
       filterBar.innerHTML = tags;
