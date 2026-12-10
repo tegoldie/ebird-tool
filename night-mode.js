@@ -114,10 +114,18 @@
     }finally{if(token===change){busy=false;syncModeButtons()}}
   }
   const modeLabels={all:'All Birds Mode',rare:'Rare Birds Mode',night:'Night Mode'};
+  function setExplanationOpen(control,open){
+    document.getElementById(control.getAttribute('aria-controls')).hidden=!open;
+    control.setAttribute('aria-expanded',String(open));
+  }
   function syncModeButtons(){
     if(!modePanel)return;
     const selected=active()?'night':state.birdMode||'rare';
-    modeWorkspace.dataset.birdsMode=selected;
+    if(modeWorkspace.dataset.birdsMode!==selected){
+      modePanel.querySelectorAll('.mode-explanation-link[aria-expanded="true"]')
+        .forEach(control=>setExplanationOpen(control,false));
+      modeWorkspace.dataset.birdsMode=selected;
+    }
     nightModeLink.setAttribute('href',active()?'#':'#mode=night');
     nightModeLink.setAttribute('aria-disabled',String(busy||!shellReady));
     nightModeLinkText.textContent=active()?'Day mode':'Night mode';
@@ -184,9 +192,7 @@
       if(!link)return;
       const open=!close && link.getAttribute('aria-expanded')==='false';
       for(const control of link.parentElement.querySelectorAll('.mode-explanation-link')){
-        const expanded=control===link && open;
-        document.getElementById(control.getAttribute('aria-controls')).hidden=!expanded;
-        control.setAttribute('aria-expanded',String(expanded));
+        setExplanationOpen(control,control===link && open);
       }
       if(close)link.focus({preventScroll:true});
     });
