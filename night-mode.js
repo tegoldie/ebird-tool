@@ -177,14 +177,18 @@
       description.append(panel);
     }
     description.addEventListener('click',event=>{
-      const link=event.target.closest('.mode-explanation-link');
+      const close=event.target.closest('.mode-explanation-close');
+      const link=close
+        ? description.querySelector(`.mode-explanation-link[aria-controls="${close.getAttribute('aria-controls')}"]`)
+        : event.target.closest('.mode-explanation-link');
       if(!link)return;
-      const open=link.getAttribute('aria-expanded')==='false';
+      const open=!close && link.getAttribute('aria-expanded')==='false';
       for(const control of link.parentElement.querySelectorAll('.mode-explanation-link')){
         const expanded=control===link && open;
         document.getElementById(control.getAttribute('aria-controls')).hidden=!expanded;
         control.setAttribute('aria-expanded',String(expanded));
       }
+      if(close)link.focus({preventScroll:true});
     });
     modePanel.append(buttons,description);
     modeWorkspace.prepend(modePanel);

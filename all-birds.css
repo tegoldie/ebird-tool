@@ -237,7 +237,10 @@ body[data-mode=night] .toolbar .control :is(input,select){background:var(--panel
 .map-legend-controls .legend-row{white-space:nowrap;gap:5px}
 .bird-mode-description .mode-explanation-links{display:flex;align-items:center;flex-wrap:wrap;gap:7px;color:var(--muted)}
 .mode-explanation-link{padding:0;border:0;background:none;color:var(--blue);font:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
-.mode-explanation-content{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.mode-explanation-content{position:relative;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.mode-explanation-close{position:absolute;top:5px;right:0;display:grid;place-items:center;width:26px;height:26px;padding:0;border:0;border-radius:5px;background:transparent;color:var(--muted);font:700 1.1rem/1 "Segoe UI",Arial,sans-serif;cursor:pointer}
+.mode-explanation-close:hover{background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink)}
+.mode-explanation-content .technical-section-body>:first-child{padding-right:32px}
 .bird-mode-description .mode-explanation-content .technical-section-body{padding:0}
 @media(max-width:560px){
   .toolbar>.main-filter-grid{grid-template-columns:1fr}
