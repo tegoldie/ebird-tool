@@ -450,7 +450,6 @@ async function loadAllSpeciesScores() {
   }
   function updateFilterBar() {
     filterBar.hidden = !day() || !filterAnchor || filterAnchor.getBoundingClientRect().bottom > 0;
-    workspace.classList.toggle('sticky-hotspot-filter', !filterBar.hidden && !!state.hotspot);
     measureFilterBar();
   }
   window.addEventListener('scroll', updateFilterBar, {passive:true});
@@ -483,7 +482,7 @@ async function loadAllSpeciesScores() {
     headerObserver?.disconnect();
     headerObserver = new IntersectionObserver(entries => entries.forEach(entry => {
       const sticky = entry.target.closest('.day-report').querySelector('.report-sticky');
-      const stuck = !workspace.classList.contains('sticky-hotspot-filter') && entry.boundingClientRect.bottom <= filterHeight;
+      const stuck = entry.boundingClientRect.bottom <= filterHeight;
       sticky.classList.toggle('is-stuck',stuck);
       sticky.setAttribute('aria-hidden',String(!stuck));
       sticky.inert = !stuck;
