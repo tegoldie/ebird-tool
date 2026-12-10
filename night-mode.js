@@ -275,7 +275,7 @@
     const score=state.species
       ? `<strong>${number(speciesCount)}</strong> night checklist${speciesCount===1?'':'s'} reporting ${esc(state.species)}`
       : `<strong>${number(count)}</strong> nocturnal species recorded`;
-    const header=`<header class="day-report-header"><button class="header-toggle-hit" type="button" aria-expanded="${open}" aria-label="${open?'Collapse':'Expand'} ${name}" onclick="toggleSiteDetails('${site.id}')"></button>${reportIdentity(site)}<div class="report-secondary"><div class="report-inline-score">${score}</div></div>${open?`<div class="report-metric-row">${reportMapButton(site)}</div>${reportLocationDetails(site,site.lists,site.lists===1?'night checklist':'night checklists')}`:''}</header>`;
+    const header=`<header class="day-report-header"><button class="header-toggle-hit" type="button" aria-expanded="${open}" aria-label="${open?'Collapse':'Expand'} ${name}" onclick="toggleSiteDetails('${site.id}')"></button>${reportIdentity(site)}<div class="report-secondary"><div class="report-inline-score"><span>${score}</span><span class="report-location-item"><span aria-hidden="true">·</span> <strong>${number(site.lists)}</strong> total night checklist${site.lists===1?'':'s'}</span></div></div>${open?`<div class="report-metric-row">${reportMapButton(site)}</div>${reportLocationDetails(site)}`:''}</header>`;
     if(!open)return `<article class="site-card day-report night-report" data-report-id="${site.id}">${header}</article>`;
     const main=site.species.filter(p=>night.preset.has(p.name)), other=site.species.filter(p=>!night.preset.has(p.name));
     const otherExpanded=state.otherOpen[site.id]??other.some(p=>p.name===state.species);
