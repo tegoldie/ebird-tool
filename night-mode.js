@@ -294,7 +294,7 @@
     if(pendingHash){const p=pendingHash;pendingHash=null;els.reports.innerHTML='<p class="empty" role="status">Loading night records…</p>';setMode('night',{hash:p});return}
     if(!active()){original.render();return}
     syncControls();const rows=filteredSites();
-    els.summary.textContent=`${number(rows.length)} hotspot${rows.length===1?'':'s'} shown`;
+    els.summary.textContent=state.hotspot&&rows.length?'1 hotspot selected':`${number(rows.length)} hotspot${rows.length===1?'':'s'} shown`;
     ordering.textContent=state.species?`Ordered by number of night checklists reporting ${state.species}`:'';
     els.reports.innerHTML=rows.map(siteHtml).join('')||'<p class="empty">No matching night records.</p>';
     renderMap(state.hotspot?hotspotMapSites():rows);renderSpeciesSuggestions();renderHotspotSuggestions();writeNightHash();

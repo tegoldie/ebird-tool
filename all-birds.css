@@ -220,13 +220,13 @@ body[data-mode=night] .toolbar .control :is(input,select){background:var(--panel
 .species-filter{margin:0}
 .month-filter-box{min-height:42px;border:1px solid var(--line);border-radius:7px;background:var(--panel)}
 .month-filter-box .control select{min-height:40px;border:0;background:transparent}
-.report-result-count{margin:0 0 10px;font-size:.78rem}
+.report-result-count{margin-left:auto;text-align:right;font-size:.78rem}
 .map-filters{display:grid;grid-template-columns:auto repeat(2,minmax(0,1fr));gap:10px 14px;padding:12px 16px 0}
 .map-where{align-self:start;font-weight:650;line-height:42px}
 .map-filters :is(label[for=regionFilter],label[for=hotspotSearch]){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.map-visibility{padding:0 16px 12px}
+.map-visibility{display:flex;justify-content:space-between;align-items:baseline;gap:8px 16px;padding:0 16px 12px}
 .map-panel:not(.open) .map-visibility{padding-top:10px}
-.map-visibility-link{padding:0;border:0;background:none;color:var(--blue);font-size:.78rem;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.map-visibility-link{flex:none;white-space:nowrap;padding:0;border:0;background:none;color:var(--blue);font-size:.78rem;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .map-filters .suggest-wrap>svg{position:absolute;left:12px;bottom:12px;width:17px;height:17px;color:var(--muted);pointer-events:none}
 .map-filters input{width:100%;min-height:42px;padding-left:36px}
 .map-filters #regionFilter{min-height:42px}
@@ -249,23 +249,23 @@ body[data-mode=night] .toolbar .control :is(input,select){background:var(--panel
 
 .mode-workspace{
   --mode-accent:#335f55;--mode-divider:#dae4e2;--active-filter-height:0px;
-  background:var(--panel);border:1px solid var(--line);border-radius:8px;
+  background:var(--panel);border:2px solid var(--mode-accent);border-radius:8px;
   isolation:isolate;margin-top:16px
 }
-.mode-workspace[data-birds-mode=all]{--mode-accent:#215c8a}
-.mode-workspace[data-birds-mode=night]{--mode-divider:var(--line)}
+.mode-workspace[data-birds-mode=all]{--mode-accent:#465952}
+.mode-workspace[data-birds-mode=night]{--mode-accent:var(--line);--mode-divider:var(--line)}
 .mode-workspace .bird-mode-buttons{
   display:flex;gap:4px;margin:0;padding:9px 14px 0;background:var(--bg);
-  border-bottom:1px solid var(--line);border-radius:8px 8px 0 0
+  border-bottom:2px solid var(--mode-accent);border-radius:6px 6px 0 0
 }
 .mode-workspace .bird-mode-buttons button{
-  position:relative;flex-direction:row;gap:7px;min-height:41px;padding:7px 15px;margin-bottom:-1px;
-  border-radius:8px 8px 0 0;background:color-mix(in srgb,var(--line) 35%,var(--bg));border:1px solid var(--line);
-  color:var(--muted);font-size:.88rem;box-shadow:none
+  position:relative;flex-direction:row;gap:7px;min-height:41px;padding:7px 15px;margin-bottom:0;
+  border-radius:8px 8px 0 0;background:transparent;border:1px solid transparent;
+  color:var(--muted);font-size:.88rem;font-weight:500;box-shadow:none
 }
 .mode-workspace .bird-mode-buttons button>span:last-child{max-width:none}
 .mode-workspace .bird-mode-buttons button[aria-pressed=true]{
-  z-index:1;background:var(--panel);border-top:3px solid var(--mode-accent);
+  z-index:1;margin-bottom:-2px;background:var(--panel);border:2px solid var(--mode-accent);border-top-width:4px;
   border-bottom-color:var(--panel);color:var(--mode-accent);font-weight:750;padding-top:5px
 }
 .mode-workspace .bird-mode-buttons :is(.bird-mode-magpie,.bird-mode-binoculars){width:19px;height:19px}
@@ -276,7 +276,6 @@ body[data-mode=night] .toolbar .control :is(input,select){background:var(--panel
   margin:0;padding:13px 16px;border:0;border-radius:0;border-bottom:1px solid var(--mode-divider);box-shadow:none
 }
 .mode-workspace>#mapPanel{margin:0;border:0;border-radius:0;box-shadow:none;border-bottom:1px solid var(--mode-divider)}
-.mode-workspace #summaryLine{margin:0;padding:9px 16px 6px}
 .mode-workspace #reports>.site-card{margin:0;border:0;border-radius:0;box-shadow:none;border-top:1px solid var(--mode-divider)}
 .mode-workspace .day-report .day-report-header{border-radius:0;background:var(--panel)}
 .mode-workspace .report-sticky{top:var(--active-filter-height)}
