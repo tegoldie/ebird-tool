@@ -51,7 +51,8 @@ function reportIdentity(site,{sticky=false,monthControl=""}={}) {
 function reportLocationDetails(site,count,label) {
   const region = esc(regionDisplayName(site.region));
   const ebird = `<a href="https://ebird.org/hotspot/${site.id}" target="_blank" rel="noopener noreferrer">eBird link</a>`;
-  return `<div class="site-meta report-location-details"><span>${region}</span> <span class="report-location-item"><span aria-hidden="true">·</span> <span class="report-checklist-count">${count.toLocaleString('en-AU')} ${esc(label)}</span></span> <span class="report-location-item"><span aria-hidden="true">·</span> ${ebird}</span></div>`;
+  const checklist = count == null ? '' : ` <span class="report-location-item"><span aria-hidden="true">·</span> <span class="report-checklist-count">${count.toLocaleString('en-AU')} ${esc(label)}</span></span>`;
+  return `<div class="site-meta report-location-details"><span>${region}</span>${checklist} <span class="report-location-item"><span aria-hidden="true">·</span> ${ebird}</span></div>`;
 }
 function reportMapButton(site) {
   const svg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>';
