@@ -282,7 +282,6 @@ body[data-mode=night] .toolbar .control :is(input,select){background:var(--panel
 .mode-workspace .report-sticky{top:var(--active-filter-height)}
 .mode-workspace .report-sticky>.report-identity{border-radius:0}
 @media(min-width:701px){.day-report .report-sticky .report-month{width:150px;max-width:150px}}
-.mode-workspace.sticky-hotspot-filter .report-sticky{display:none}
 .active-filter-slot{position:sticky;top:0;z-index:35;height:0}
 .active-filter-bar{
   display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;padding:7px 16px;
