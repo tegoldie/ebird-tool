@@ -313,13 +313,6 @@ body:not([data-mode=night]) .topbar-actions :is(.night-mode-link-icon,.expand-ic
 }
 .mode-workspace:is([data-birds-mode=all],[data-birds-mode=rare])>.toolbar { border:0; padding:0 0 20px; }
 body:not([data-mode=night]) .main-filter-grid { gap:16px; }
-body:not([data-mode=night]) .month-field-label,
-body:not([data-mode=night]) :is(.toolbar,.map-filters) .control label {
-  display:block; position:static; width:auto; height:auto; clip-path:none; overflow:visible;
-  margin:0 0 4px; color:var(--muted); font:500 13px/1.2 Figtree,Inter,system-ui,sans-serif;
-  letter-spacing:normal; text-transform:none;
-}
-.month-field-label { display:none; }
 body:not([data-mode=night]) :is(.toolbar,.map-filters) .control :is(input,select) {
   display:block; background:var(--panel); border:1px solid #D3C9BA; border-radius:8px;
   min-height:44px; padding:9px 12px; color:var(--ink); font:400 15px/1.3 Figtree,Inter,system-ui,sans-serif;
