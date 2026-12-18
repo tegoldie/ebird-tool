@@ -42,10 +42,10 @@
 }
 .species-card-below-threshold .species-name > span {
   -webkit-box-decoration-break:clone; box-decoration-break:clone;
-  border-radius:3px; background:var(--hatch-base); box-shadow:0 0 0 3px var(--hatch-base);
+  border-radius:3px; background:var(--panel); box-shadow:0 0 0 3px var(--panel);
 }
 .species-card-below-threshold .probability {
-  border-radius:4px; background:var(--hatch-base); box-shadow:0 0 0 4px var(--hatch-base);
+  border-radius:4px; background:var(--panel); box-shadow:0 0 0 4px var(--panel);
 }
 .unified-card.species-card-below-threshold .species-main { margin-top:20px; }
 
