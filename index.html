@@ -473,16 +473,16 @@
       if(document.body.dataset.mode==='night'){
         return `${total}${state.species?` reporting ${state.species}`:''} ${location}`;
       }
-      const period=state.sort==='month'?`in ${MONTH_FULL[state.month-1]}`
-        :state.sort==='peak'?'using best-month scores where available':'in an average month';
+      const period=state.sort==='month'?` in ${MONTH_FULL[state.month-1]}`
+        :state.sort==='peak'?'':' in an average month';
       if(state.species){
         const top=count===30?'30 best hotspots':total;
         const cutoff=thresholdOn()?(isAllBirds()?' (25 or more expected species)':' (good or excellent only)'):'';
-        return `${top} for ${state.species} ${location} ${period}${cutoff}`;
+        return `${top} for ${state.species} ${location}${period}${cutoff}`;
       }
       if(!thresholdOn())return `${total} ${location}`;
-      if(isAllBirds())return `${total} with 25 or more expected species ${location} ${period}`;
-      return `${total} ${count===1?'is':'are'} good or excellent ${location} ${period}`;
+      if(isAllBirds())return `${total} with 25 or more expected species ${location}${period}`;
+      return `${total} ${count===1?'is':'are'} good or excellent ${location}${period}`;
     }
     function render() {
       state.mapOpen = true;
