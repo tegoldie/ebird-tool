@@ -57,7 +57,9 @@
     if(!active())view.details=Array.from(els.reports.querySelectorAll('.site-card')).flatMap(article=>Array.from(article.querySelectorAll('details'),(d,index)=>({id:article.querySelector('[data-site-id]')?.dataset.siteId||article.querySelector('.site-title')?.textContent||article.querySelector('.site-collapse-title')?.textContent,index,open:d.open})));
   }
   function restoreViewport(view){
-    if(view.restoreViewport&&view.viewport&&window.__siteMap){window.__siteMap.setView(view.viewport.center,view.viewport.zoom,{animate:false})}
+    if(view.restoreViewport&&view.viewport&&window.__siteMap){
+      window.__siteMap.setView(view.viewport.center,view.viewport.zoom,{animate:false,reset:true});
+    }
     view.restoreViewport=false;
   }
   function restoreDayDetails(){
@@ -135,6 +137,9 @@
     for(const button of modePanel.querySelectorAll('[data-bird-mode]')){
       button.disabled=busy||!shellReady;
       button.setAttribute('aria-pressed',String(button.dataset.birdMode===selected));
+      button.lastElementChild.textContent=active()
+        ? modeLabels[button.dataset.birdMode].replace(' Mode','')
+        : (button.dataset.birdMode==='all'?'All birds':'Rare birds');
     }
     modePanel.setAttribute('aria-busy',String(busy));
     const description=modePanel.querySelector('.bird-mode-description');
@@ -215,7 +220,7 @@
   syncControls=function(){
     original.syncControls();syncModeButtons();
     els.sort.closest('.month-filter-block').classList.toggle('hidden',active());
-    els.threshold.closest('.best-hotspots-row').classList.toggle('hidden',active());
+    els.threshold.closest('.best-hotspots-row').classList.toggle('hidden',active() || !!state.species);
     qs('.filter-grid').classList.toggle('night-filter-grid',active());
     ordering?.classList.toggle('hidden',!active() || !state.species);
     if(active())els.monthControl.classList.add('hidden');
@@ -291,7 +296,7 @@
     requestAnimationFrame(()=>{
       if(!active()||state!==currentState||token!==state.mapRenderToken||!state.mapOpen)return;
       if(!window.L){els.map.innerHTML='<p class="empty">Map library unavailable.</p>';return}
-      if(!window.__siteMap){window.__siteMap=L.map('mockMap');L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; OpenStreetMap'}).addTo(window.__siteMap);window.__siteMarkerLayer=L.layerGroup().addTo(window.__siteMap);window.__siteSelectionLayer=L.layerGroup().addTo(window.__siteMap)}
+      ensureReportMap('night');
       window.__siteMarkerLayer.clearLayers();window.__siteSelectionLayer.clearLayers();const bounds=[];
       [...rows].sort((a,b)=>(selectedSpecies?reporting(a)?.checklists||0:nocturnalCount(a))-(selectedSpecies?reporting(b)?.checklists||0:nocturnalCount(b))).forEach(site=>{
         if(!Number.isFinite(site.x)||!Number.isFinite(site.y))return;
@@ -301,8 +306,9 @@
       const selected=state.hotspot?rows.find(s=>s.id===state.selectedSite):null;
       if(selected)L.circleMarker([selected.y,selected.x],{radius:11,color:'black',weight:3,opacity:1,fill:false,interactive:false}).addTo(window.__siteSelectionLayer);
       window.__siteMap.invalidateSize({pan:false});
-      if(selected&&state.focusSelectedHotspot)window.__siteMap.setView([selected.y,selected.x],10);
-      else if(state.mapNeedsFit&&bounds.length)window.__siteMap.fitBounds(bounds,{padding:[20,20],maxZoom:10});
+      const switchingMode=mapOwner!=='night';
+      if(selected&&state.focusSelectedHotspot)window.__siteMap.setView([selected.y,selected.x],10,switchingMode?{animate:false}:undefined);
+      else if(state.mapNeedsFit&&bounds.length)window.__siteMap.fitBounds(bounds,{padding:[20,20],maxZoom:10,...(switchingMode?{animate:false}:{})});
       mapOwner='night';restoreViewport(night);
       state.mapNeedsFit=false;state.focusSelectedHotspot=false;
     });
