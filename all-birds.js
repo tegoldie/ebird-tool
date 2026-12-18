@@ -126,9 +126,9 @@ async function loadAllSpeciesScores() {
       : 'Species with 0.1 or more rarity points in any month';
   }
   function speciesKey(view) {
-    const measure = isAllBirds() ? '10% chance' : '0.1 rarity points';
     const period = view.month ? MONTHS[view.month - 1] : 'an average month';
-    return `<div class="species-key"><span><i class="interval-swatch" aria-hidden="true"></i>80% interval · <button type="button" class="text-button" data-show-uncertainty>Learn more</button></span><span><i class="below-cutoff-swatch" aria-hidden="true"></i>Under ${measure} in ${period}</span></div>`;
+    const cutoff = isAllBirds() ? `Under 10% chance in ${period}` : 'Under 0.1 rarity points in the selected month';
+    return `<div class="species-key"><span><i class="interval-swatch" aria-hidden="true"></i>80% interval · <button type="button" class="text-button" data-show-uncertainty>Learn more</button></span><span><i class="below-cutoff-swatch" aria-hidden="true"></i>${cutoff}</span></div>`;
   }
   function setSupportingCard(detail, name) {
     const id = detail.dataset.supportingSite;
