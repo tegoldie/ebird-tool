@@ -434,7 +434,11 @@ body:not([data-mode=night]) .species-grid { gap:14px 16px; }
   position:relative; flex:none; width:30px; height:12px; border-radius:10px; background:#EFE9DF;
 }
 .interval-swatch::after { content:""; position:absolute; inset:1px 8px; border-radius:inherit; background:#8FB2DC; }
-.below-cutoff-swatch { flex:none; width:24px; height:16px; border:1.5px dashed #6A5F55; border-radius:4px; background:#E6DFD3; }
+.below-cutoff-swatch {
+  flex:none; width:24px; height:16px; border:1px solid #A89E90; border-radius:4px;
+  background:linear-gradient(#fff,#fff) bottom / 100% 45% no-repeat,
+    repeating-linear-gradient(135deg,#B3A48C 0 1.2px,#F6F2EB 1.2px 4px);
+}
 body:not([data-mode=night]) .show-more-species { color:var(--blue); font-weight:400; border-color:#D3C9BA; padding:9px 18px; }
 
 body:not([data-mode=night]) .report-sticky {

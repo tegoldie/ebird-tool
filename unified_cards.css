@@ -1,7 +1,10 @@
 /* Day species cards retain the 220px live grid minimum and the 320px card cap. */
 .species-card.unified-card {
+  --card-padding-block:12px;
+  --card-padding-inline:14px;
   width:100%; max-width:320px; min-width:0; box-sizing:border-box;
-  container-type:inline-size; border:1px solid var(--line); border-radius:12px; padding:12px 14px;
+  container-type:inline-size; border:1px solid var(--line); border-radius:12px;
+  padding:var(--card-padding-block) var(--card-padding-inline);
   background:var(--panel);
 }
 .unified-card .species-top { grid-template-columns:minmax(0,1fr) auto; gap:9px; align-items:start; }
@@ -25,7 +28,26 @@
 }
 .unified-card details { margin-top:10px; }
 .unified-card.species-card-focal { border:2px solid var(--blue); padding:11px 13px; background:var(--panel); }
-.unified-card.species-card-below-threshold { border:1.5px dashed #6A5F55; background:#E6DFD3; }
+.unified-card.species-card-below-threshold { border-color:#CFC3B1; }
+.species-card-below-threshold .species-top {
+  --hatch-base:#F6F2EB;
+  --hatch-padding-bottom:10px;
+  position:relative; isolation:isolate;
+}
+.species-card-below-threshold .species-top::before {
+  content:""; position:absolute; z-index:-1; pointer-events:none;
+  inset:calc(-1 * var(--card-padding-block)) calc(-1 * var(--card-padding-inline)) calc(-1 * var(--hatch-padding-bottom));
+  border-radius:11px 11px 0 0; border-bottom:1px solid #E2D8C9;
+  background:repeating-linear-gradient(135deg,#CDBFA9 0 1.5px,var(--hatch-base) 1.5px 7px);
+}
+.species-card-below-threshold .species-name > span {
+  -webkit-box-decoration-break:clone; box-decoration-break:clone;
+  border-radius:3px; background:var(--hatch-base); box-shadow:0 0 0 3px var(--hatch-base);
+}
+.species-card-below-threshold .probability {
+  border-radius:4px; background:var(--hatch-base); box-shadow:0 0 0 4px var(--hatch-base);
+}
+.unified-card.species-card-below-threshold .species-main { margin-top:20px; }
 
 .monthly-chart {
   --month-track-height:40px;
