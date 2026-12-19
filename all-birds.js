@@ -123,7 +123,7 @@ async function loadAllSpeciesScores() {
   }
   function thresholdNote() {
     return isAllBirds() ? 'Species with a 10% or more chance on a visit in any month'
-      : 'Species with 0.1 or more rarity points in any month';
+      : 'Species with more than 0.1 rarity points in any month';
   }
   function speciesKey(view) {
     const period = view.month ? MONTHS[view.month - 1] : 'an average month';
@@ -332,10 +332,7 @@ async function loadAllSpeciesScores() {
       if (clear) return clearFromFilterBar(clear.dataset.clearFilter);
       const uncertainty = day() && event.target.closest('[data-show-uncertainty]');
       if (uncertainty) {
-        const dialog = qs('#dayUncertainty');
-        const content = qs(isAllBirds() ? '#all-uncertainty .technical-section-body' : '#rare-uncertainty .technical-section-body');
-        dialog.querySelector('.uncertainty-content').replaceChildren(content.cloneNode(true));
-        dialog.showModal();
+        qs('#dayUncertainty').showModal();
         return;
       }
       const chartMonth = day() && event.target.closest('[data-chart-month]');
