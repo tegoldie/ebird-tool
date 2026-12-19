@@ -3,23 +3,24 @@
   --card-padding-block:12px;
   --card-padding-inline:14px;
   width:100%; max-width:320px; min-width:0; box-sizing:border-box;
-  container-type:inline-size; border:1px solid var(--line); border-radius:12px;
+  container-type:inline-size; border:1px solid #EDE6DA; border-radius:12px;
   padding:var(--card-padding-block) var(--card-padding-inline);
-  background:var(--panel);
+  background:var(--panel); box-shadow:0 1px 2px rgba(60,40,20,.04);
+  transition:transform 160ms ease-out,box-shadow 160ms ease-out;
 }
 .unified-card .species-top { grid-template-columns:minmax(0,1fr) auto; gap:9px; align-items:start; }
 .unified-card .species-top.has-photo { grid-template-columns:48px minmax(0,1fr) auto; }
 .unified-card .species-photo-link,.unified-card .species-photo { width:48px; height:48px; border-radius:8px; }
 .unified-card .species-name { font-size:15px; font-weight:600; line-height:1.25; min-width:0; overflow-wrap:anywhere; hyphens:none; }
-.site-card .unified-card .probability { min-width:0; font-size:26px; font-weight:700; line-height:1; }
+.site-card .unified-card .probability { min-width:0; font-size:26px; font-weight:700; line-height:1; font-variant-numeric:tabular-nums; }
 .unified-card .visit-caption {
   display:block; margin-top:4px; color:var(--muted); font-size:11px;
   line-height:1.2; font-weight:400; white-space:nowrap;
 }
 .unified-card .species-main { display:grid; gap:10px; margin-top:12px; }
 .unified-card .prob-interval { min-width:0; color:var(--muted); font-size:11px; font-variant-numeric:tabular-nums; }
-.unified-card .interval-rail { position:relative; height:12px; border-radius:8px; background:#EFE9DF; }
-.unified-card .interval-band { position:absolute; height:100%; border-radius:8px; background:#8FB2DC; }
+.unified-card .interval-rail { position:relative; height:8px; border-radius:8px; background:#EFE8DC; }
+.unified-card .interval-band { position:absolute; height:100%; border-radius:8px; background:#9DBBE0; }
 .unified-card .interval-limits { position:relative; height:14px; line-height:14px; }
 .unified-card .interval-limits span { position:absolute; top:0; transform:translateX(-50%); white-space:nowrap; }
 .unified-card .occurrence-callout {
@@ -27,34 +28,35 @@
   background:#fff3e4; color:#87430b; font-size:11px; line-height:1.4;
 }
 .unified-card details { margin-top:10px; }
+.unified-card details > summary { list-style:none; color:#6A5F55; font-size:13px; font-weight:500; }
+.unified-card details > summary::-webkit-details-marker { display:none; }
+.unified-card details > summary::after { content:' ›' / ''; }
+.unified-card details[open] > summary::after { content:' ⌄' / ''; }
 .unified-card.species-card-focal { border:2px solid var(--blue); padding:11px 13px; background:var(--panel); }
-.unified-card.species-card-below-threshold { border-color:#CFC3B1; }
+.unified-card.species-card-below-threshold { border-color:#CCD6C6; }
 .species-card-below-threshold .species-top {
-  --hatch-base:#F6F2EB;
-  --hatch-padding-bottom:10px;
   position:relative; isolation:isolate;
 }
 .species-card-below-threshold .species-top::before {
   content:""; position:absolute; z-index:-1; pointer-events:none;
-  inset:calc(-1 * var(--card-padding-block)) calc(-1 * var(--card-padding-inline)) calc(-1 * var(--hatch-padding-bottom));
-  border-radius:11px 11px 0 0; border-bottom:1px solid #E2D8C9;
-  background:repeating-linear-gradient(135deg,#CDBFA9 0 1.5px,var(--hatch-base) 1.5px 7px);
-}
-.species-card-below-threshold .species-name > span {
-  -webkit-box-decoration-break:clone; box-decoration-break:clone;
-  border-radius:3px; background:var(--panel); box-shadow:0 0 0 3px var(--panel);
-}
-.species-card-below-threshold .probability {
-  border-radius:4px; background:var(--panel); box-shadow:0 0 0 4px var(--panel);
+  inset:calc(-1 * var(--card-padding-block)) calc(-1 * var(--card-padding-inline)) -10px;
+  border-radius:11px 11px 0 0; border-bottom:1px solid #CCD6C6; background:#DFE8D9;
 }
 .unified-card.species-card-below-threshold .species-main { margin-top:20px; }
+@media(hover:hover) {
+  .unified-card:hover { transform:translateY(-1px); box-shadow:0 3px 10px rgba(60,40,20,.09); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .unified-card,.unified-card:hover { transition:none; transform:none; }
+}
 
 .monthly-chart {
   --month-track-height:40px;
+  --month-gap:4px;
   display:grid; grid-template-columns:minmax(0,1fr) 36px; gap:10px; align-items:end; min-width:0;
 }
 .month-bars-grid {
-  display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:2px; position:relative; min-width:0;
+  display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:var(--month-gap); position:relative; min-width:0;
 }
 .month-bars-grid::after {
   content:""; position:absolute; inset-inline:0;
@@ -67,8 +69,8 @@
   padding:0; border:0; background:transparent; color:var(--muted); cursor:pointer;
 }
 .monthly-chart .month-track { display:flex; align-items:end; height:var(--month-track-height); width:100%; border-bottom:1px solid #a89e90; }
-.monthly-chart .month-track span { width:100%; background:#D3C9BA; border-radius:2px 2px 0 0; }
-.monthly-chart .month-letter { align-self:center; font-size:9px; line-height:14px; }
+.monthly-chart .month-track span { width:100%; background:#E4DBCC; border-radius:3px 3px 0 0; }
+.monthly-chart .month-letter { align-self:center; color:#8A7F73; font-size:9px; line-height:14px; }
 .monthly-chart .month-bar[aria-pressed=true] .month-track span { background:var(--blue); }
 .monthly-chart .month-bar[aria-pressed=true] .month-letter { color:var(--blue); font-weight:700; }
 .monthly-chart .average-month-button {
@@ -83,7 +85,7 @@
 }
 .monthly-chart .month-bar:hover .month-tip,.monthly-chart .month-bar:focus-visible .month-tip { display:block; }
 .monthly-chart .month-bar:nth-child(-n+3) .month-tip { left:0; transform:none; }
-.monthly-chart .month-bar:nth-child(n+10) .month-tip,.monthly-chart .average-month-button .month-tip { right:0; left:auto; transform:none; }
+.monthly-chart .month-bar:nth-child(n+10) .month-tip { right:0; left:auto; transform:none; }
 
 @container (max-width:205px) {
   .unified-card .species-top.has-photo { grid-template-columns:36px minmax(0,1fr) auto; gap:6px; }
@@ -91,4 +93,5 @@
   .unified-card .species-name { font-size:13px; }
   .site-card .unified-card .probability { font-size:23px; }
   .unified-card .visit-caption { font-size:10px; }
+  .unified-card .monthly-chart { --month-gap:3px; }
 }

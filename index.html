@@ -245,14 +245,14 @@
 <link rel="preload" href="fonts/figtree-variable.ttf?v=579e2ab5f30b" as="font" type="font/ttf" crossorigin>
 <!-- Optional CARTO basemap key restricted to the deployed report origin. -->
 <meta name="carto-basemap-key" content="">
-<link rel="stylesheet" href="night-mode.css?v=c8045eb39129">
-<link rel="stylesheet" href="unified_cards.css?v=470fc3968512">
-<link rel="stylesheet" href="all-birds.css?v=64c1ca14519a">
+<link rel="stylesheet" href="night-mode.css?v=ac4e534e5ff6">
+<link rel="stylesheet" href="unified_cards.css?v=0c7f9e7472c4">
+<link rel="stylesheet" href="all-birds.css?v=11b9f845a057">
 </head>
 <body>
   <main class="page">
     <div class="topbar explanation-topbar">
-      <h1 class="report-title">Sydney Bird Finder</h1>
+      <h1 class="report-title"><span class="finder-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Sydney Bird Finder</span></h1>
       <nav class="topbar-actions" aria-label="Report links">
         <a class="feedback-link" href="https://docs.google.com/forms/d/e/1FAIpQLSeRLAeCvHaaiGpyVHprZHN-jNAhXIX4F59FEp7RlEN5Jcez5A/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer"><span class="topbar-action-text">Send feedback</span><span aria-hidden="true">↗</span></a>
         <button class="technical-details-link" id="technicalInfoBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="technicalDetailsOverlay"><span class="topbar-action-text">Technical details</span><span class="expand-icon" aria-hidden="true"></span></button>
@@ -269,14 +269,14 @@
   </header>
   <div class="technical-overlay-content">
     <section class="panel technical-info-card">
-      <h2 class="technical-details-title" id="technicalDetailsTitle">Technical Details</h2>
+      <h2 class="technical-details-title" id="technicalDetailsTitle">Technical details</h2>
       <p class="technical-subhead">[Placeholder subhead describing what this page covers.]</p>
       <div id="technicalInfoPanel" class="technical-content">
         <details class="technical-section"><summary>Data and coverage</summary><div class="technical-section-body"><p>This section will explain which eBird checklists the tool uses.</p></div></details>
         <details class="technical-section"><summary>Regions</summary><div class="technical-section-body"><p>This section will describe how the regions are defined.</p></div></details>
-        <details class="technical-section"><summary>Probabilities and uncertainty</summary><div class="technical-section-body"><p>This section will explain how the tool estimates species probabilities.</p></div></details>
+        <details class="technical-section"><summary>Probabilities and uncertainty</summary><div class="technical-section-body"><p>In this section, "probability" means the chance on a visit shown on each species card.</p><p>This section will explain how the tool estimates species probabilities.</p></div></details>
         <details class="technical-section"><summary>Observer effects</summary><div class="technical-section-body"><p>This section will explain how the tool accounts for differences between observers.</p></div></details>
-        <details class="technical-section"><summary>How hotspots are ranked</summary><div class="technical-section-body"><p>This section will explain how the tool orders hotspots.</p></div></details>
+        <details class="technical-section"><summary>How hotspots are ordered</summary><div class="technical-section-body"><p>This section will explain how the tool orders hotspots.</p></div></details>
         <details class="technical-section"><summary>One-off and unusual records</summary><div class="technical-section-body"><p>This section will explain how the tool handles one-off records.</p></div></details>
       </div>
     </section>
@@ -286,11 +286,16 @@
       <form method="dialog"><button type="submit" class="text-button">Close</button></form>
       <h2 id="dayUncertaintyTitle">Uncertainty</h2>
       <ul>
-        <li>The blue band on each species card is the 80% interval. The numbers at each end show how low or high the true probability could be.</li>
-        <li>There is an 80% chance that the true probability is within the interval.</li>
+        <li>The blue band on each species card is the 80% interval. The numbers at each end show how low or high the true chance on a visit could be.</li>
+        <li>8 times out of 10, the true chance falls within the interval.</li>
         <li>Intervals are narrow at hotspots with thousands of checklists and wide at hotspots with only a handful.</li>
         <li>Intervals are based on modelling assumptions and so are not perfect. They should be used as a guide.</li>
       </ul>
+    </dialog>
+    <dialog id="dayRarityDetails" aria-labelledby="dayRarityTitle">
+      <form method="dialog"><button type="submit" class="text-button">Close</button></form>
+      <h2 id="dayRarityTitle">Rarity points</h2>
+      <div class="rarity-dialog-content"></div>
     </dialog>
     <div class="mode-workspace" id="modeWorkspace">
     <div class="active-filter-slot">
@@ -306,7 +311,6 @@
     </section>
 
     <section class="panel map-panel" id="mapPanel">
-      <div class="map-filters"><span class="map-where" aria-hidden="true">Where</span></div>
       <div class="map-wrap hidden" id="mapBody"><div class="map-tools hidden"><button class="btn" id="zoomOutBtn" type="button">-</button><span class="map-zoom-label" id="mapZoomLabel">100%</span><button class="btn" id="zoomInBtn" type="button">+</button></div><div class="mock-map" id="mockMap" style="height:366px;background:#eef3f6"></div><div class="map-legend-controls"><div class="legend" id="legend"></div><div class="best-hotspots-row"><label class="best-hotspots" for="thresholdFilter"><input id="thresholdFilter" type="checkbox" checked><span><span class="best-hotspots-text">Show good or excellent only</span> <span class="best-hotspots-note" hidden>(25 or more)</span></span></label></div></div></div>
       <div class="map-visibility"><button class="map-visibility-link" id="toggleMapBtn" type="button" aria-controls="mapBody" aria-expanded="false">Show map</button><div class="summary-line report-result-count" id="summaryLine"></div></div>
     </section>
@@ -314,23 +318,23 @@
     <section id="reports"></section>
     </div>
   <template id="mode-copy-all">
-    <p>Hotspots are ordered by the number of species you can expect to find on one visit. Click a hotspot to see which species you could find there. Probabilities are estimates. They are a guide, not a precise prediction.</p>
+    <p>Hotspots are ordered by the number of species you can expect to find on one visit. Click a hotspot to see which species you could find there. The chances shown are a guide, not a precise prediction.</p>
   </template>
   <template id="mode-copy-rare">
-    <p>Rare Birds Mode screens out common species and focuses on the birds that make each hotspot worth the trip. The rarer the species, the more it counts. Probabilities are estimates. They are a guide, not a precise prediction. <button type="button" class="mode-explanation-link" aria-expanded="false" aria-controls="rare-details">Details</button></p>
+    <p>Rare Birds Mode screens out common species and focuses on the birds that make each hotspot worth the trip. The rarer the species, the more it counts. The chances shown are a guide, not a precise prediction. <button type="button" class="mode-explanation-link" aria-expanded="false" aria-controls="rare-details">Details</button></p>
     <div id="rare-details" class="mode-explanation-content" hidden>
       <button class="mode-explanation-close" type="button" aria-label="Close details" aria-controls="rare-details">×</button>
       <div class="technical-section-body">
         <p>Rare Birds Mode works by giving each species rarity points at each hotspot:</p>
-        <div class="rarity-equation" role="group" aria-label="Rarity points equal probability multiplied by rarity weight">
+        <div class="rarity-equation" role="group" aria-label="Rarity points equal chance on a visit multiplied by rarity weight">
           <div><strong>Rarity Points</strong></div>
           <span class="rarity-times" aria-hidden="true">=</span>
-          <div><strong>Probability</strong><span>How likely are you to record the species at this hotspot?</span></div>
+          <div><strong>Chance on a visit</strong><span>How likely are you to record the species at this hotspot?</span></div>
           <span class="rarity-times" aria-hidden="true">&times;</span>
           <div><strong>Rarity weight</strong><span>How rare is the species generally?</span></div>
         </div>
-        <p><strong>Which species are listed.</strong> A species makes the main species list if it has more than 0.1 rarity points at the hotspot in at least one month. For the rarest species, a probability just over 10% can be enough. The more common a species is, the higher its probability at the hotspot needs to be, and the most common species never qualify.</p>
-        <p><strong>How they're ordered.</strong> Species are ordered by their rarity points in an average month. A species' rarity points may rise and fall through the year, for example if it migrates. In months when a species drops below 0.1 rarity points, it is shown with hatching.</p>
+        <p><strong>Which species are listed.</strong> A species is listed at a hotspot if it has more than 0.1 rarity points there in at least one month. For the rarest species, a chance just over 10% can be enough. The more common a species is, the higher its chance at the hotspot needs to be, and the most common species never qualify.</p>
+        <p><strong>How they're ordered.</strong> Species are ordered by their rarity points in an average month. A species' rarity points may rise and fall through the year, for example if it migrates. In months when a species drops below 0.1 rarity points, it is shown with a sage header.</p>
         <p><strong>Total rarity points.</strong> Hotspots are ordered by their total rarity points: the sum of the rarity points of all species recorded there. Total rarity points is the same as:</p>
         <blockquote>If I took 20 checklists from eBird at random and then visited the hotspot, how many species would I expect to see that weren't on any of the checklists?</blockquote>
         <p><strong>Excellent</strong> 5 or more total rarity points · <strong>Good</strong> 3.5 to 5 · <strong>Fair</strong> 2 to 3.5 · <strong>Quiet</strong> under 2</p>
@@ -340,7 +344,7 @@
   <template id="mode-copy-night">
     <p>You're in Night Mode. Explore where nocturnal species like owls and frogmouths have been recorded at night. Hotspots are ordered by the number of nocturnal species recorded there.</p>
     <ul>
-      <li>Night records are sparse, so Night Mode doesn't estimate probabilities or seasonal patterns.</li>
+      <li>Night records are sparse, so Night Mode doesn't estimate chances or seasonal patterns.</li>
       <li>Species that aren't nocturnal are also recorded at night. These are listed under Other species.</li>
       <li>Nocturnal species can still appear in other modes, because they can be recorded roosting during the day.</li>
     </ul>
@@ -350,10 +354,10 @@
       <div class="technical-section-body">
         <ul>
           <li>A checklist is included in Night Mode if it starts from 1 hour before local sunset onwards, or before local sunrise.</li>
-          <li>Night-time checklists are left out of other modes because they would distort the probabilities.</li>
+          <li>Night-time checklists are left out of other modes because they would distort the chances.</li>
           <li>Some checklists are included in all modes: those starting in the hour before sunset, or up to 3 hours before sunrise.</li>
           <li>Unlike other modes, Night Mode includes checklists marked in eBird as incomplete or incidental, and hotspots with fewer than 5 checklists.</li>
-          <li>When observers go birding together, they can record a group checklist. Each observer can edit their own copy, so the copies can differ slightly. Night Mode only counts the group checklist once, but includes every species recorded on any copy. Other modes take the species from a single copy, to avoid distorting the probabilities.</li>
+          <li>When observers go birding together, they can record a group checklist. Each observer can edit their own copy, so the copies can differ slightly. Night Mode only counts the group checklist once, but includes every species recorded on any copy. Other modes take the species from a single copy, to avoid distorting the chances.</li>
         </ul>
       </div>
     </div>
@@ -386,7 +390,35 @@
     function clearLoadMessage(){qs('#dataLoadMessage')?.remove()}
     function beginSelection(){clearLoadMessage();return ++selectionVersion}
     function selectionIsCurrent(version,view){return version===selectionVersion&&view===state}
-    function showLoadMessage(text,retry=null){clearLoadMessage();const message=document.createElement('p');message.id='dataLoadMessage';message.className='empty';message.setAttribute('role',retry?'alert':'status');message.append(document.createTextNode(text+' '));if(retry){const button=document.createElement('button');button.type='button';button.className='btn';button.textContent='Try again';button.addEventListener('click',retry);message.append(button)}els.reports.before(message)}
+    function showLoadMessage(text,retry=null) {
+      clearLoadMessage();
+      const message = document.createElement('p');
+      message.id = 'dataLoadMessage';
+      message.setAttribute('role',retry ? 'alert' : 'status');
+      if (retry) {
+        message.className = 'empty';
+        message.append(text+' ');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn';
+        button.textContent = 'Try again';
+        button.addEventListener('click',retry);
+        message.append(button);
+      } else {
+        const status = document.createElement('span');
+        status.className = 'load-status';
+        status.textContent = text;
+        message.className = 'loading-status';
+        message.append(status);
+        setTimeout(() => {
+          if (!message.isConnected) return;
+          const dots = qs('.explanation-topbar .finder-dots').cloneNode(true);
+          message.classList.add('is-loading');
+          message.append(dots);
+        },300);
+      }
+      els.reports.before(message);
+    }
 
     async function fetchJson(path){const response=await fetch(path);if(!response.ok)throw new Error(`Unable to load ${path}`);return response.json()}
     async function ensureSiteDetails(id){const site=sites.find(s=>s.id===id);if(!site||site.detailsLoaded)return;site.species=await fetchJson(`data/hotspots/${encodeURIComponent(id)}.json`);site.detailsLoaded=true}
@@ -484,7 +516,43 @@
     function clearSpecies(){beginSelection();restoreHotspotRegion();const prior=state.speciesReturn;state.species='';if(prior){state.sort=prior.sort;state.month=prior.month;state.threshold=prior.threshold}state.speciesReturn=null;state.siteViews={};els.species.value='';els.speciesSuggestions.classList.add('hidden');state.mapNeedsFit=true;render()}
     async function selectHotspot(site,{fromMap=false,preserveMonth=false}={}){const version=beginSelection(),view=state;showLoadMessage('Loading hotspot…');try{await ensureSiteDetails(site.id)}catch(error){if(selectionIsCurrent(version,view)){syncControls();showLoadMessage('Hotspot data could not be loaded.',()=>selectHotspot(site,{fromMap}))}return false}if(!selectionIsCurrent(version,view))return false;clearLoadMessage();applyHotspotRegion(site);state.hotspot=site.name;state.selectedSite=site.id;state.mapOpen=true;state.focusSelectedHotspot=!fromMap;state.siteViews=preserveMonth&&state.siteViews[site.id]?{[site.id]:state.siteViews[site.id]}:{};state.siteDetails[site.id]=true;els.hotspot.value=site.name;els.hotspotSuggestions.classList.add('hidden');render();return true}
     async function showSingleHotspot(id){const site=sites.find(s=>s.id===id);if(!site)return false;const selected=await selectHotspot(site,{preserveMonth:document.body.dataset.mode!=='night'});if(selected)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(state.selectedSite===id)els.mapPanel.scrollIntoView({behavior:'smooth',block:'start'})}));return selected}
-    async function toggleSiteDetails(id){const opening=!state.siteDetails[id],view=state,version=selectionVersion;const detailVersion=(detailVersions.get(id)||0)+1;detailVersions.set(id,detailVersion);if(opening){try{await ensureSiteDetails(id)}catch(error){if(selectionIsCurrent(version,view)&&detailVersions.get(id)===detailVersion)showLoadMessage('Hotspot details could not be loaded.',()=>toggleSiteDetails(id));return false}}if(!selectionIsCurrent(version,view)||detailVersions.get(id)!==detailVersion)return false;clearLoadMessage();state.siteDetails[id]=opening;render();return true}
+    async function toggleSiteDetails(id) {
+      const opening = !state.siteDetails[id], view = state, version = selectionVersion;
+      const detailVersion = (detailVersions.get(id) || 0) + 1;
+      detailVersions.set(id,detailVersion);
+      const current = () => selectionIsCurrent(version,view) && detailVersions.get(id) === detailVersion;
+      if (opening) {
+        try { await ensureSiteDetails(id); }
+        catch (error) {
+          if (current()) showLoadMessage('Hotspot details could not be loaded.',()=>toggleSiteDetails(id));
+          return false;
+        }
+      }
+      if (!current()) return false;
+      const selector = '[data-report-id="' + CSS.escape(id) + '"]';
+      const report = els.reports.querySelector(selector);
+      const focus = report?.contains(document.activeElement);
+      const motion = report?.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const currentHeight = report?.getBoundingClientRect().height;
+      const timing = {duration:200,easing:'ease-out'};
+      if (!opening && motion) {
+        const header = report.querySelector('.day-report-header');
+        const collapse = report.animate([{height:currentHeight+'px',opacity:1,overflow:'clip'},
+          {height:header.offsetHeight+'px',opacity:.85,overflow:'clip'}],timing);
+        await collapse.finished.catch(() => {});
+      }
+      if (!current()) return false;
+      clearLoadMessage();
+      state.siteDetails[id] = opening;
+      render();
+      const replacement = els.reports.querySelector(selector);
+      if (opening && motion && replacement) {
+        replacement.animate([{height:currentHeight+'px',opacity:.85,overflow:'clip'},
+          {height:replacement.getBoundingClientRect().height+'px',opacity:1,overflow:'clip'}],timing);
+      }
+      if (focus) replacement?.querySelector('.report-collapse-arrow')?.focus({preventScroll:true});
+      return true;
+    }
     function renderHotspotSuggestions(){const norm=s=>s.trim().toLowerCase().replace(/['’‘ʼ]/g,'');const q=norm(els.hotspot.value);if(document.activeElement!==els.hotspot||!q||q===norm(state.hotspot)){els.hotspotSuggestions.classList.add('hidden');return}const matches=sites.filter(s=>norm(s.name).includes(q)).slice(0,8);if(!matches.length){els.hotspotSuggestions.classList.add('hidden');return}els.hotspotSuggestions.innerHTML=matches.map(s=>`<button class="suggestion" type="button" data-site="${s.id}">${esc(s.name)}</button>`).join('');els.hotspotSuggestions.classList.remove('hidden');els.hotspotSuggestions.querySelectorAll('[data-site]').forEach(btn=>btn.addEventListener('click',()=>{const site=sites.find(s=>s.id===btn.dataset.site);if(site)selectHotspot(site)}))}
     function inRegion(site){if(state.region==='sydney-and-surrounds')return site.group==='Greater Sydney and Illawarra'||site.group==='Sydney surrounds';if(state.region==='sydney-core')return site.group==='Greater Sydney and Illawarra';if(state.region==='choose-region')return slug(site.region)===state.regionChoice||slug(site.group)===state.regionChoice;return true}function thresholdOn(){return state.threshold!=='off'}function monthScore(site,m){return site.hasSeasonality?site.monthly[m-1]:site.score}function monthChecklists(site,m){return site.hasSeasonality?site.monthlyChecklists?.[m-1]??site.checklists:site.checklists}function peakMonth(site){if(!site.hasSeasonality||Math.max(...site.monthly)-Math.min(...site.monthly)<1e-12)return null;let best=0;site.monthly.forEach((v,i)=>{if(v>site.monthly[best])best=i});return best+1}function speciesFor(site,name){return site.species.find(s=>s.name.toLowerCase()===name.toLowerCase())}
     // In species best-month view, best-only first limits months by site score,
@@ -492,7 +560,9 @@
     function speciesView(site){const sp=speciesFor(site,state.species);if(!sp)return{prob:0,month:null,contribution:0,qualifies:false};if(state.sort==='overall'||!sp.monthly||!site.hasSeasonality)return{prob:sp.overallProb,month:null,contribution:sp.contribution,sp,qualifies:!thresholdOn()||scoreQualifies(siteScore(site))};if(state.sort==='month'){const m=state.month;return{prob:sp.monthly[m-1],month:m,contribution:sp.monthly[m-1]*sp.rarity,sp,qualifies:!thresholdOn()||scoreQualifies(monthScore(site,m))}}const months=MONTHS.map((_,i)=>i+1).filter(m=>!thresholdOn()||scoreQualifies(monthScore(site,m)));if(!months.length)return{prob:0,month:null,contribution:0,sp,qualifies:false};if(Math.max(...sp.monthly)-Math.min(...sp.monthly)<1e-12)return{prob:sp.overallProb,month:null,contribution:sp.contribution,sp,qualifies:true};const best=months.reduce((a,m)=>sp.monthly[m-1]>sp.monthly[a-1]?m:a,months[0]);return{prob:sp.monthly[best-1],month:best,contribution:sp.monthly[best-1]*sp.rarity,sp,qualifies:true}}
     function viewFor(site){if(state.species){const sv=speciesView(site);return{label:sv.month?MONTH_FULL[sv.month-1]:'Average month',score:sv.month?monthScore(site,sv.month):siteScore(site),month:sv.month,speciesView:sv,checklists:site.checklists,checklistLabel:'Checklists',source:'report'}}if(state.sort==='peak'){const m=peakMonth(site);if(!m)return{label:'Average month',score:siteScore(site),month:null,checklists:site.checklists,checklistLabel:'Checklists',source:'report'};return{label:MONTH_FULL[m-1],score:monthScore(site,m),month:m,checklists:site.checklists,checklistLabel:'Checklists',source:'report'}}if(state.sort==='month'){if(!site.hasSeasonality)return{label:'Average month',score:siteScore(site),month:null,checklists:site.checklists,checklistLabel:'Checklists',source:'report'};return{label:MONTH_FULL[state.month-1],score:monthScore(site,state.month),month:state.month,checklists:site.checklists,checklistLabel:'Checklists',source:'report'}}return{label:'Average month',score:siteScore(site),month:null,checklists:site.checklists,checklistLabel:'Checklists',source:'report'}}
     function siteDisplayView(site){const local=state.siteViews[site.id];if(local?.month&&site.hasSeasonality){const m=local.month;const base=viewFor(site);return{...base,label:MONTH_FULL[m-1],score:monthScore(site,m),month:m,checklists:site.checklists,checklistLabel:'Checklists',source:'site'}}if(local?.overall){const base=viewFor(site);return{...base,label:'Average month',score:siteScore(site),month:null,checklists:site.checklists,checklistLabel:'Checklists',source:'site'}}return viewFor(site)}
-    function setSiteView(id,value){if(value==='overall')resetSiteMonth(id);else setSiteMonth(id,Number(value))}function siteViewOptions(v,overallLabel='Average month'){return [`<option value="overall" ${!v.month?'selected':''}>${overallLabel}</option>`,...MONTH_FULL.map((name,i)=>`<option value="${i+1}" ${v.month===i+1?'selected':''}>${name}</option>`)].join('')}function siteViewControl(site,v){if(!site.hasSeasonality)return`<div class="metric metric-primary"><strong>Average month</strong><span>Month</span></div>`;return`<label class="metric metric-primary view-picker"><select aria-label="Hotspot month" onchange="setSiteView('${site.id}',this.value)">${siteViewOptions(v)}</select><span>Month</span></label>`}function setSiteMonth(id,month){beginSelection();state.siteViews[id]={month};render()}function resetSiteMonth(id){beginSelection();state.siteViews[id]={overall:true};render()}
+    function setSiteView(id,value){if(value==='overall')resetSiteMonth(id);else setSiteMonth(id,Number(value))}
+    function setSiteMonth(id,month){beginSelection();state.siteViews[id]={month};render()}
+    function resetSiteMonth(id){beginSelection();state.siteViews[id]={overall:true};render()}
     function baseFilteredSites(){let arr=sites.filter(inRegion);if(state.species){arr=arr.filter(s=>speciesFor(s,state.species));if(thresholdOn())arr=arr.filter(s=>speciesView(s).qualifies);arr.sort((a,b)=>speciesView(b).prob-speciesView(a).prob||a.name.localeCompare(b.name));return arr.slice(0,30)}if(thresholdOn())arr=arr.filter(s=>scoreQualifies(viewFor(s).score));arr.sort((a,b)=>viewFor(b).score-viewFor(a).score||a.name.localeCompare(b.name));return arr}
     function filteredSites(){if(state.hotspot)return sites.filter(s=>s.id===state.selectedSite);return baseFilteredSites()}
     function hotspotMapSites(){
@@ -508,7 +578,6 @@
       if(!markers.some(site=>site.id===selected.id))markers.push(selected);
       return markers;
     }
-    function fitMapToSites(arr){if(!arr.length){state.mapZoom=1;return}const extent=Math.max(...arr.flatMap(s=>[Math.abs(s.x-50),Math.abs(s.y-50)]),1);state.mapZoom=Math.max(1,Math.min(2.5,+(45/extent).toFixed(2)))}
     function mapStackOrder(arr){const speciesMode=!!state.species;return[...arr].sort((a,b)=>{const aValue=speciesMode?(speciesView(a).prob??-Infinity):viewFor(a).score;const bValue=speciesMode?(speciesView(b).prob??-Infinity):viewFor(b).score;return aValue-bValue||b.name.localeCompare(a.name)})}
     function hotspotResultSummary(count){
       const selected=state.hotspot&&sites.find(site=>site.id===state.selectedSite);
@@ -591,10 +660,9 @@
       const currentState = state, token = ++state.mapRenderToken;
       const speciesMode = !!state.species;
       const bands = speciesMode ? probabilityBands : scoreBands();
-      const radii = [8, 7, 6, 5], swatchSizes = [13, 11, 9, 8];
-      const title = speciesMode ? 'Species probability' : isAllBirds() ? 'Expected species' : '';
+      const title = speciesMode ? 'Chance on a visit' : isAllBirds() ? 'Expected species' : '';
       els.legend.innerHTML = (title ? `<h3 class="legend-title">${title}</h3>` : '') +
-        bands.map(({label},index) => `<div class="legend-row"><span class="swatch" style="--tier-color:${tierColors[index]};--tier-size:${swatchSizes[index]}px" aria-hidden="true"></span>${esc(label)}</div>`).join('');
+        legendSwatches(bands);
       requestAnimationFrame(() => {
         if (state !== currentState || token !== state.mapRenderToken || document.body.dataset.mode === 'night') return;
         if (!window.L) {
@@ -617,7 +685,7 @@
             ? species ? (view.month && species.monthly ? species.monthly[view.month-1] : species.overallProb) : 0
             : view.score;
           const index = tierIndex(value,bands);
-          const radius = radii[index];
+          const radius = tierRadii[index];
           const month = view.month ? ` (${MONTHS[view.month-1]})` : '';
           const text = speciesMode && !species ? 'No data for this species' : `${speciesMode ? fmtPct(value) : fmtScore(value)}${month}`;
           L.circleMarker(coord, {radius,color:'#231E1A',weight:1.5,fillColor:tierColors[index],fillOpacity:.9})
@@ -642,32 +710,11 @@
         state.mapNeedsFit = false;
       });
     }
-    function renderReports(arr){const openSpecies=new Set(Array.from(els.reports.querySelectorAll('details[data-species-key][open]'),d=>d.dataset.speciesKey));els.reports.innerHTML=arr.map((s,i)=>siteHtml(s,i+1)).join('');els.reports.querySelectorAll('article[data-species-key]').forEach(d=>{d.open=openSpecies.has(d.dataset.speciesKey)})}
-    function siteHtml(site,rank){const v=siteDisplayView(site);const focal=v.speciesView?.sp;if(!state.siteDetails[site.id])return`<article class="site-card site-card-collapsed"><button class="site-collapse-head" type="button" onclick="toggleSiteDetails('${site.id}')"><div><h2 class="site-collapse-title">${rank}. ${esc(site.name)}</h2><div class="site-collapse-meta">${esc(regionDisplayName(site.region))}</div></div><span class="collapsed-view"><strong>${esc(v.label)}</strong></span><div class="site-collapse-side"><strong class="site-collapse-score">${fmtScore(v.score)}</strong><span class="site-collapse-prompt">Show details ↓</span></div></button></article>`;return`<article class="site-card site-card-open"><header class="site-header"><div class="site-title-toggle" role="button" tabindex="0" aria-label="Collapse ${esc(site.name)}" onclick="if(!event.target.closest('a,button'))toggleSiteDetails('${site.id}')" onkeydown="if((event.key==='Enter'||event.key===' ')&&!event.target.closest('a,button')){event.preventDefault();toggleSiteDetails('${site.id}')}"><h1 class="site-title">${rank}. ${esc(site.name)}</h1><div class="site-meta"><span>${esc(regionDisplayName(site.region))}</span><a href="https://ebird.org/hotspot/${site.id}" target="_blank" rel="noopener noreferrer">eBird link</a></div></div><div class="site-header-side"><button class="site-hide-details" type="button" onclick="toggleSiteDetails('${site.id}')">Hide details ↑</button><div class="metric-stack">${siteViewControl(site,v)}<div class="metric"><strong>${fmtScore(v.score)}</strong><span>${v.month?`Total rarity points in ${MONTHS[v.month-1]}`:'Total rarity points'}</span></div><div class="metric"><strong>${v.checklists.toLocaleString()}</strong><span>${esc(v.checklistLabel)}</span></div><button class="metric location-chip" type="button" onclick="showSingleHotspot('${site.id}')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>see location</span></button></div></div></header><div class="two-column"><section class="section">${site.flags.length?`<div class="badges hotspot-warnings">${site.flags.map(f=>`<span class="badge badge-orange">${esc(f)}</span>`).join("")}</div>`:""}<div class="species-grid">${speciesCards(site,v,focal)}</div><p class="section-foot">includes species with a rare species score contribution of at least 0.1</p></section><aside class="section"><div class="section-head"><h2>Monthly profile</h2></div>${monthBars(site,v.month)}</aside></div><section class="section"><details class="supporting" ontoggle="toggleMoreSpeciesLabel(this)"><summary><span class="more-species-label">More Species - show</span></summary>${supportingChips(site,v)}</details></section></article>`}
-
-    function speciesMonthChart(sp,month,site){
-      if(!site.hasSeasonality||!Array.isArray(sp.monthly)||sp.monthly.length!==12||!sp.monthly.every(p=>Number.isFinite(p)&&p>=0&&p<=1))return '';
-      const max=Math.max(...sp.monthly,0.01);
-      return `<div class="species-season"><div class="species-months" role="group" aria-label="Monthly probability; select a month to change this hotspot view">${sp.monthly.map((p,i)=>`<button type="button" class="species-month ${month===i+1?'active':''}" data-month="${i+1}" aria-pressed="${month===i+1}" aria-label="${MONTH_FULL[i]}: ${fmtPct(p)}. ${month===i+1?'Show hotspot for Average month':`Show hotspot in ${MONTH_FULL[i]}`}" onclick="selectSpeciesMonth(this,${i+1})"><span class="species-month-tip" role="tooltip">${MONTH_FULL[i]} · ${fmtPct(p)}</span><span class="species-month-track"><span class="species-month-fill" style="--height:${(p/max*100).toFixed(2)}%"></span></span><span class="species-month-label">${MONTHS[i][0]}</span></button>`).join('')}</div></div>`;
-    }
-    function selectSpeciesMonth(button,month){
-      const details=button.closest('article[data-species-key]');
-      const key=details.dataset.speciesKey;
-      const siteId=details.dataset.siteId;
-      if(button.getAttribute('aria-pressed')==='true')resetSiteMonth(siteId);
-      else setSiteMonth(siteId,month);
-      const restored=Array.from(els.reports.querySelectorAll('article[data-species-key]')).find(d=>d.dataset.speciesKey===key);
-      restored?.querySelector(`button[data-month="${month}"]`)?.focus({preventScroll:true});
-    }
-
-    function speciesBadgeState(sp){const oneOff=(sp.flags||[]).some(f=>f==='one off'||f==='one off occurrence');return{oneOff,seasonal:oneOff?'':sp.seasonal,flags:oneOff?['one off occurrence']:(sp.flags||[])};}
-    function speciesCards(site,v,focal){const month=v.month;const rows=site.species.map(sp=>({sp,prob:sp.monthly&&month?sp.monthly[month-1]:sp.overallProb,contrib:sp.monthly&&month?sp.monthly[month-1]*sp.rarity:sp.contribution,seasonal:!!(sp.monthly&&month),focal:focal&&sp.name===focal.name}));rows.sort((a,b)=>(b.focal-a.focal)||b.sp.contribution-a.sp.contribution||a.sp.name.localeCompare(b.sp.name));return rows.filter(r=>r.focal||r.contrib>=.1||r.sp.contribution>=.1).map(r=>card(r,month,site)).join('')}
-    function toggleMoreSpeciesLabel(detail){const label=detail.querySelector(".more-species-label");if(label)label.textContent=`More Species - ${detail.open?"hide":"show"}`}
-    function monthBars(site,active){if(!site.hasSeasonality)return`<div class="mode-row"><button class="mode-button active" type="button" onclick="resetSiteMonth('${site.id}')">Show average month</button></div><p class="empty">No monthly scores available.</p>`;const max=Math.max(...site.monthly);return`<div class="mode-row"><button class="mode-button ${!active?'active':''}" type="button" onclick="resetSiteMonth('${site.id}')">Show average month</button></div><div class="month-bars">${site.monthly.map((score,i)=>`<button class="month-row ${active===i+1?'active':''}" type="button" onclick="setSiteMonth('${site.id}',${i+1})"><span>${MONTHS[i]}</span><div class="bar-track"><div class="bar-fill" style="--w:${(score/max*100).toFixed(1)}%"></div></div><span class="month-score">${fmtScore(score)}</span></button>`).join('')}</div>`}function supportingChips(site,v){const month=v.month;const rows=site.species.map(sp=>({sp,prob:sp.monthly&&month?sp.monthly[month-1]:sp.overallProb,contrib:sp.monthly&&month?sp.monthly[month-1]*sp.rarity:sp.contribution})).filter(r=>r.contrib>=.05&&r.contrib<.1&&r.sp.contribution<.1&&(!state.species||r.sp.name!==state.species)).sort((a,b)=>b.prob-a.prob);return`<div class="chip-wrap">${rows.map(r=>`<span class="species-chip">${esc(r.sp.name)} <b>${fmtPct(r.prob)}</b></span>`).join('')||'<span class="empty">None.</span>'}</div><p class="section-foot">includes species with a rare species score contribution of at least 0.05</p>`}
+    let renderReports, siteHtml, speciesMonthChart;
     async function bootstrap(){try{sites=await fetchJson('data/summary.json');await loadAllSpeciesScores();initControls();applyHashState();await Promise.all(Object.keys(state.siteDetails).filter(id=>state.siteDetails[id]).map(id=>ensureSiteDetails(id)));if(state.hotspot&&state.selectedSite)await ensureSiteDetails(state.selectedSite);if(speciesNames.includes(state.species))await ensureSpecies(state.species);render()}catch(error){els.reports.innerHTML='<p class="empty">The report data could not be loaded. Please refresh the page.</p>';console.error(error)}}
     // Started by night-mode.js after the mode adapters are installed.
   </script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="unified_cards.js?v=505e2f2b6775"></script><script src="all-birds.js?v=61a871475b5d"></script><script src="night-mode.js?v=57fbc43c0e2b"></script></body>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="unified_cards.js?v=05e4e1f63aa1"></script><script src="all-birds.js?v=4929090a1b5f"></script><script src="night-mode.js?v=0d1c9f7c9808"></script></body>
 </html>
 
 

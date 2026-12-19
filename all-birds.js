@@ -6,6 +6,11 @@ function speciesScoreName() { return isAllBirds() ? 'Expected species' : 'Total 
 function siteScore(site) { return isAllBirds() ? allSpeciesScores.get(site.id)[0] : site.score; }
 function siteScoreMonths(site) { return isAllBirds() ? allSpeciesScores.get(site.id).slice(1) : site.monthly; }
 const tierColors = ['#E9B83A', '#3B1F33', '#B4513A', '#FFFFFF'];
+const tierRadii = [8, 7, 6, 5];
+const tierSwatchSizes = [13, 11, 9, 8];
+function legendSwatches(bands) {
+  return bands.map(({label},index) => `<div class="legend-row"><span class="swatch" style="--tier-color:${tierColors[index]};--tier-size:${tierSwatchSizes[index]}px" aria-hidden="true"></span>${esc(label)}</div>`).join('');
+}
 const rarityBands = [
   {minimum: 5, label: 'Excellent'}, {minimum: 3.5, label: 'Good'},
   {minimum: 2, label: 'Fair'}, {minimum: -Infinity, label: 'Quiet'}
@@ -52,24 +57,34 @@ function reportIdentity(site,{sticky=false,monthControl="",includeWarnings=true}
     ? `<button type="button" data-sticky-name aria-expanded="false" title="${name}">${name}</button>` : name}</h2>${warnings}${monthControl}</div>`;
 }
 
-function reportLocationDetails(site,count,label) {
+function reportLocationDetails(site,count,label,{countFirst=false}={}) {
   const region = esc(regionDisplayName(site.region));
   const ebird = `<a href="https://ebird.org/hotspot/${site.id}" target="_blank" rel="noopener noreferrer">eBird link</a>`;
-  const checklist = count == null ? '' : ` <span class="report-location-item"><span aria-hidden="true">·</span> <span class="report-checklist-count">${count.toLocaleString('en-AU')} ${esc(label)}</span></span>`;
-  return `<div class="site-meta report-location-details"><span>${region}</span>${checklist} <span class="report-location-item"><span aria-hidden="true">·</span> ${ebird}</span></div>`;
+  const checklist = count == null ? '' : `<span class="report-checklist-count">${count.toLocaleString('en-AU')} ${esc(label)}</span>`;
+  const parts = countFirst ? [checklist,region,ebird] : [region,checklist,ebird];
+  const metadata = parts.filter(Boolean).map(part => `<span>${part}</span>`).join(' <span aria-hidden="true">·</span> ');
+  return `<div class="site-meta report-location-details">${reportMapLink(site)}<span class="report-location-meta">${metadata}</span></div>`;
 }
-function reportMapButton(site) {
-  const svg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>';
-  return `<button class="report-show-map" type="button" onclick="showSingleHotspot('${site.id}')">${svg}<span>Show on map</span></button>`;
+const controlIcons = {
+  map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2ZM9 4v14m6-12v14"/>',
+  month:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+  search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4 4"/>',
+  pin:'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>'
+};
+function controlIcon(name) {
+  return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${controlIcons[name]}</svg>`;
+}
+function reportMapLink(site) {
+  return `<a class="report-show-map" href="#mapPanel" onclick="event.preventDefault();showSingleHotspot('${site.id}')">${controlIcon('pin')}<span>Show on map</span></a>`;
 }
 let syncReportHeadings;
 async function loadAllSpeciesScores() {
   const data = await fetchJson('data/all-species-scores.json');
-  if (data.version !== 1 || !data.scores) throw new Error('Invalid All Species Score data');
+  if (data.version !== 1 || !data.scores) throw new Error('Invalid expected species data');
   for (const site of sites) {
     const values = data.scores[site.id];
     if (!Array.isArray(values) || values.length !== 13 || !values.every(x => Number.isFinite(x) && x >= 0)) {
-      throw new Error(`Missing All Species Scores for ${site.id}`);
+      throw new Error(`Missing expected species data for ${site.id}`);
     }
     allSpeciesScores.set(site.id, values);
   }
@@ -77,7 +92,7 @@ async function loadAllSpeciesScores() {
 
 (() => {
   const original = {initControls, syncControls, applyHashState, syncHash, monthScore, peakMonth,
-    card, monthBars, toggleSiteDetails};
+    card, toggleSiteDetails};
   let bestMonthNote;
   let supportingCardScrollSpacer;
   const reportMonthPickers = [];
@@ -127,7 +142,8 @@ async function loadAllSpeciesScores() {
   }
   function speciesKey() {
     const cutoff = isAllBirds() ? '10% chance' : '0.1 rarity points';
-    return `<div class="species-key"><span><i class="interval-swatch" aria-hidden="true"></i>80% interval · <button type="button" class="text-button" data-show-uncertainty>Learn more</button></span><span><i class="below-cutoff-swatch" aria-hidden="true"></i>Under ${cutoff} in the selected month</span></div>`;
+    const rarityLink = isAllBirds() ? '' : ' · <button type="button" class="text-button" data-show-rarity aria-label="Learn more about rarity points">Learn more</button>';
+    return `<div class="species-key"><span><i class="interval-swatch" aria-hidden="true"></i>80% interval · <button type="button" class="text-button" data-show-uncertainty aria-label="Learn more about the 80% interval">Learn more</button></span><span><i class="below-cutoff-swatch" aria-hidden="true"></i>Under ${cutoff} in the selected month${rarityLink}</span></div>`;
   }
   function setSupportingCard(detail, name) {
     const id = detail.dataset.supportingSite;
@@ -224,12 +240,11 @@ async function loadAllSpeciesScores() {
     fillGrid(els.reports.querySelector(`[data-report-id="${CSS.escape(id)}"]`), {clicked:true});
   };
 
-  const searchIcon = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4 4"/></svg>';
-  function prepareChooseField(input,selection){
+  function prepareChooseField(input,selection,icon){
     const block=input.closest('.filter-block');
     const control=input.closest('.suggest-wrap');
     block.classList.add('choose-control');
-    input.insertAdjacentHTML('beforebegin',searchIcon);
+    input.insertAdjacentHTML('beforebegin',controlIcon(icon));
     const suggestions=block.querySelector('.suggestions');
     const restoreSelection=()=>{
       input.value=selection();
@@ -256,7 +271,7 @@ async function loadAllSpeciesScores() {
   function initReportMonthPicker(select, control, id, label) {
     select.hidden = true;
     control.classList.add('report-month-picker');
-    control.insertAdjacentHTML('beforeend', `<button type="button" id="${id}Button" class="report-month-button" aria-expanded="false" aria-controls="${id}Options"></button><div id="${id}Options" class="report-month-options" role="group" aria-label="${label}" hidden>${[...select.options].filter(option => option.value).map(option => `<button type="button" data-report-month="${option.value}">${esc(option.text)}</button>`).join('')}</div>`);
+    control.insertAdjacentHTML('beforeend', `<button type="button" id="${id}Button" class="report-month-button" aria-expanded="false" aria-controls="${id}Options">${controlIcon('month')}<span></span></button><div id="${id}Options" class="report-month-options" role="group" aria-label="${label}" hidden>${[...select.options].filter(option => option.value).map(option => `<button type="button" data-report-month="${option.value}">${esc(option.text)}</button>`).join('')}</div>`);
     const trigger = control.querySelector('.report-month-button'), options = control.querySelector('.report-month-options');
     const buttons = [...options.querySelectorAll('button')];
     reportMonthPickers.push({select,trigger,buttons,label});
@@ -301,13 +316,11 @@ async function loadAllSpeciesScores() {
     initReportMonthPicker(els.sort,els.sort.closest('.month-filter-box'),'reportMonth','Report month');
     initReportMonthPicker(els.month,els.month.closest('.control'),'reportCalendar','Choose month');
     const grid = qs('.filter-grid');
-    const speciesBlock = prepareChooseField(els.species,()=>state.species);
-    const hotspotBlock = prepareChooseField(els.hotspot,()=>state.hotspot);
-    const speciesFilter = document.createElement('div');
-    speciesFilter.className = 'choose-toolbar species-filter';
-    speciesFilter.append(speciesBlock);
-    grid.append(speciesFilter);
-    qs('.map-filters').append(els.region.closest('.filter-block'),hotspotBlock);
+    const speciesBlock = prepareChooseField(els.species,()=>state.species,'search');
+    const hotspotBlock = prepareChooseField(els.hotspot,()=>state.hotspot,'pin');
+    els.region.insertAdjacentHTML('beforebegin',controlIcon('map'));
+    els.regionChoice.insertAdjacentHTML('beforebegin',controlIcon('map'));
+    grid.append(els.region.closest('.filter-block'),els.sort.closest('.filter-block'),speciesBlock,hotspotBlock);
     grid.classList.add('main-filter-grid');
     bestMonthNote=document.createElement('p');bestMonthNote.id='bestMonthNote';bestMonthNote.className='best-month-note';bestMonthNote.hidden=true;
     els.sort.closest('.month-filter-box').after(bestMonthNote);
@@ -332,6 +345,12 @@ async function loadAllSpeciesScores() {
       const uncertainty = day() && event.target.closest('[data-show-uncertainty]');
       if (uncertainty) {
         qs('#dayUncertainty').showModal();
+        return;
+      }
+      if (day() && event.target.closest('[data-show-rarity]')) {
+        const dialog = qs('#dayRarityDetails');
+        dialog.querySelector('.rarity-dialog-content').replaceChildren(qs('#rare-details .technical-section-body').cloneNode(true));
+        dialog.showModal();
         return;
       }
       const chartMonth = day() && event.target.closest('[data-chart-month]');
@@ -393,8 +412,9 @@ async function loadAllSpeciesScores() {
     if (day() && thresholdOn()) state.threshold = isAllBirds() ? '25' : '3.5';
     if (day()) {
       for (const {select,trigger,buttons,label} of reportMonthPickers) {
-        trigger.textContent = select.selectedOptions[0]?.text || 'Average month';
-        trigger.setAttribute('aria-label', `${label}: ${trigger.textContent}`);
+        const value = select.selectedOptions[0]?.text || 'Average month';
+        trigger.querySelector('span').textContent = value;
+        trigger.setAttribute('aria-label', `${label}: ${value}`);
         buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.reportMonth === select.value)));
       }
       const label = els.threshold.closest('.best-hotspots');
@@ -410,8 +430,6 @@ async function loadAllSpeciesScores() {
     if (Math.max(...values)-Math.min(...values)<1e-12) return null;
     return values.indexOf(Math.max(...values))+1;
   };
-  monthBars = (site,month) => original.monthBars(isAllBirds()
-    ? {...site,score:siteScore(site),monthly:siteScoreMonths(site),hasSeasonality:true} : site, month);
 
   card = function(row,month,site) {
     const html = original.card(row,month,site).replace(/\b(?:rare species )?score contribution/g,'rarity points');
@@ -438,10 +456,10 @@ async function loadAllSpeciesScores() {
       const selected = month === index + 1, name = MONTH_FULL[index];
       return `<button type="button" class="month-bar" data-chart-month="${index + 1}" aria-pressed="${selected}" aria-label="${name}: ${format(value)}. ${selected ? 'Show Average month' : `Show ${name}`} for this hotspot"><span class="month-tip" role="tooltip">${name} · ${format(value)}</span><span class="month-track"><span style="height:${value/peak*100}%"></span></span><span class="month-letter">${MONTHS[index][0]}</span></button>`;
     }).join('');
-    return `<div class="monthly-chart ${className}" role="group" aria-label="${esc(label)}"><div class="month-bars-grid" style="--average-ratio:${average/peak}" data-average="${!month}">${bars}</div><button type="button" class="average-month-button month-bar" data-chart-month="0" aria-pressed="${!month}" aria-label="Average month: ${format(average)}. Show Average month for this hotspot">Avg<span class="month-tip" role="tooltip">Average month · ${format(average)}</span></button></div>`;
+    return `<div class="monthly-chart ${className}" role="group" aria-label="${esc(label)}"><div class="month-bars-grid" style="--average-ratio:${average/peak}" data-average="${!month}">${bars}</div><button type="button" class="average-month-button month-bar" data-chart-month="0" aria-pressed="${!month}" aria-label="Average month: ${format(average)}. Show Average month for this hotspot">Avg</button></div>`;
   }
   speciesMonthChart = function(sp,month) {
-    return monthlyChart(sp.monthly, sp.overallProb, month, fmtPct, 'Monthly probability. Choose a month for this hotspot.', 'species-monthly-profile');
+    return monthlyChart(sp.monthly, sp.overallProb, month, fmtPct, 'Monthly chance on a visit. Choose a month for this hotspot.', 'species-monthly-profile');
   };
 
   function monthChip(site,view) {
@@ -461,7 +479,7 @@ async function loadAllSpeciesScores() {
     const speciesSummary = `<p class="report-target-name">${esc(state.species)}</p><div class="report-score-line report-target-score">${target ? `<span><b>${fmtPct(probability(target,view.month))}</b> chance on a visit in</span>` : '<span>No data for this species</span>'}${monthChip(site,view)}</div>`;
     const identity = hotspotIdentity(site);
     const warnings = reportWarnings([...identity.warnings, ...(site.flags || []).filter(flag => flag !== singleObserverFlag)]);
-    return `<header class="day-report-header${open ? ' expanded-day-header' : ''}"><button class="header-toggle-hit" type="button" aria-expanded="${open}" aria-label="${open?'Collapse':'Expand'} ${esc(identity.name)}" onclick="toggleSiteDetails('${site.id}')"></button><div class="day-header-summary">${reportIdentity(site,{includeWarnings:false})}<div class="day-header-context">${state.species && !open ? speciesSummary : `<div class="report-score-line">${score}</div>`}${warnings?`<div class="day-header-warnings">${warnings}</div>`:''}${open?reportMapButton(site):''}</div></div>${open?`<div class="day-header-chart">${headerMonthlyProfile(site,view)}</div>${reportLocationDetails(site,view.checklists,view.checklistLabel.toLowerCase())}`:''}</header>`;
+    return `<header class="day-report-header${open ? ' expanded-day-header' : ''}"><button class="header-toggle-hit" type="button" aria-expanded="${open}" aria-label="${open?'Collapse':'Expand'} ${esc(identity.name)}" onclick="toggleSiteDetails('${site.id}')"></button><div class="day-header-summary">${reportIdentity(site,{includeWarnings:false})}<div class="day-header-context">${state.species && !open ? speciesSummary : `<div class="report-score-line">${score}</div>`}${warnings?`<div class="day-header-warnings">${warnings}</div>`:''}</div></div>${open?`<div class="day-header-chart">${headerMonthlyProfile(site,view)}</div>${reportLocationDetails(site,view.checklists,view.checklistLabel.toLowerCase())}`:''}</header>`;
   }
   siteHtml = function(site) {
     records(); const view = siteDisplayView(site), open = !!state.siteDetails[site.id];

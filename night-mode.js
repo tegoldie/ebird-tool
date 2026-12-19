@@ -75,7 +75,10 @@
     busy=true;syncModeButtons();
     message.classList.add('hidden');
     try{
-      if(next==='night')await loadNight();
+      if(next==='night'){
+        if(!night)showLoadMessage('Loading night records…');
+        await loadNight();
+      }
       // Include actions begun while a switch is waiting, not just those already
       // pending when it was requested. No asynchronous day handler may outlive
       // the state-reference swap.
@@ -109,7 +112,8 @@
       }));
     }catch(error){
       console.error('Night Mode could not be loaded',error);
-      message.textContent='Night records could not be loaded. Use the Night mode link to try again.';
+      clearLoadMessage();
+      message.textContent='Night records could not be loaded. Please try again.';
       message.classList.remove('hidden');
       if(!active()&&!els.reports.querySelector('.site-card')){
         const drafts={species:els.species.value,hotspot:els.hotspot.value};
@@ -221,7 +225,6 @@
     original.syncControls();syncModeButtons();
     els.sort.closest('.month-filter-block').classList.toggle('hidden',active());
     els.threshold.closest('.best-hotspots-row').classList.toggle('hidden',active() || !!state.species);
-    qs('.filter-grid').classList.toggle('night-filter-grid',active());
     ordering?.classList.toggle('hidden',!active() || !state.species);
     if(active())els.monthControl.classList.add('hidden');
   };
@@ -280,7 +283,9 @@
     const score=state.species
       ? `<strong>${number(speciesCount)}</strong> night checklist${speciesCount===1?'':'s'} reporting ${esc(state.species)}`
       : `<strong>${number(count)}</strong> nocturnal species recorded`;
-    const header=`<header class="day-report-header"><button class="header-toggle-hit" type="button" aria-expanded="${open}" aria-label="${open?'Collapse':'Expand'} ${name}" onclick="toggleSiteDetails('${site.id}')"></button>${reportIdentity(site)}<div class="report-secondary"><div class="report-inline-score"><span>${score}</span><span class="report-location-item"><span aria-hidden="true">·</span> <strong>${number(site.lists)}</strong> total night checklist${site.lists===1?'':'s'}</span></div></div>${open?`<div class="report-metric-row">${reportMapButton(site)}</div>${reportLocationDetails(site)}`:''}</header>`;
+    const warnings = reportWarnings(hotspotIdentity(site).warnings);
+    const details = open ? reportLocationDetails(site,site.lists,`total night checklist${site.lists===1?'':'s'}`,{countFirst:true}) : '';
+    const header = `<header class="day-report-header"><button class="header-toggle-hit" type="button" aria-expanded="${open}" aria-label="${open?'Collapse':'Expand'} ${name}" onclick="toggleSiteDetails('${site.id}')"></button>${reportIdentity(site,{includeWarnings:false})}<div class="day-header-context"><div class="report-score-line">${score}</div>${warnings ? `<div class="day-header-warnings">${warnings}</div>` : ''}${details}</div></header>`;
     if(!open)return `<article class="site-card day-report night-report" data-report-id="${site.id}">${header}</article>`;
     const main=site.species.filter(p=>night.preset.has(p.name)), other=site.species.filter(p=>!night.preset.has(p.name));
     const otherExpanded=state.otherOpen[site.id]??other.some(p=>p.name===state.species);
@@ -289,8 +294,9 @@
   function renderMap(rows){
     if(state.mapNeedsFit)night.restoreViewport=false;
     const selectedSpecies=!!state.species;
-    const bands=selectedSpecies?[[1,'1–2','#1e3a8a'],[3,'3–5','yellow'],[6,'6+','red']]:[[0,'0','white'],[1,'1–2','#1e3a8a'],[3,'3–5','yellow'],[6,'6+','red']];
-    els.legend.innerHTML=`<h3 class="legend-title">${selectedSpecies?`Night checklists reporting ${esc(state.species)}`:'Nocturnal species recorded'}</h3>`+bands.map(([,label,color])=>`<div class="legend-row"><span class="swatch" style="background:${color}"></span>${label}</div>`).join('');
+    const bands=[{minimum:6,label:'6+'},{minimum:3,label:'3–5'},{minimum:1,label:'1–2'},{minimum:0,label:'0'}];
+    els.legend.innerHTML=`<h3 class="legend-title">${selectedSpecies?`Night checklists reporting ${esc(state.species)}`:'Nocturnal species recorded'}</h3>`+
+      legendSwatches(selectedSpecies ? bands.slice(0,3) : bands);
     if(!state.mapOpen)return;
     const currentState=state;const token=++state.mapRenderToken;
     requestAnimationFrame(()=>{
@@ -300,8 +306,13 @@
       window.__siteMarkerLayer.clearLayers();window.__siteSelectionLayer.clearLayers();const bounds=[];
       [...rows].sort((a,b)=>(selectedSpecies?reporting(a)?.checklists||0:nocturnalCount(a))-(selectedSpecies?reporting(b)?.checklists||0:nocturnalCount(b))).forEach(site=>{
         if(!Number.isFinite(site.x)||!Number.isFinite(site.y))return;
-        const n=selectedSpecies?reporting(site)?.checklists||0:nocturnalCount(site),color=n>=6?'red':n>=3?'yellow':n>=1?'#1e3a8a':'white';
-        L.circleMarker([site.y,site.x],{radius:6,color:color==='white'?'#111':color,weight:2,fill:true,fillColor:color,fillOpacity:.9}).addTo(window.__siteMarkerLayer).bindTooltip(`${esc(hotspotIdentity(site).name)} - ${number(n)} ${selectedSpecies?'reporting checklists':'nocturnal species'}`).on('click',()=>{selectHotspot(site,{fromMap:true});els.reports.scrollIntoView({behavior:'smooth',block:'start'})});bounds.push([site.y,site.x]);
+        const n=selectedSpecies?reporting(site)?.checklists||0:nocturnalCount(site);
+        const tier=tierIndex(n,bands);
+        L.circleMarker([site.y,site.x],{radius:tierRadii[tier],color:'#231E1A',weight:1.5,fillColor:tierColors[tier],fillOpacity:.9})
+          .addTo(window.__siteMarkerLayer)
+          .bindTooltip(`${esc(hotspotIdentity(site).name)} - ${number(n)} ${selectedSpecies?'reporting checklists':'nocturnal species'}`)
+          .on('click',()=>{selectHotspot(site,{fromMap:true});els.reports.scrollIntoView({behavior:'smooth',block:'start'})});
+        bounds.push([site.y,site.x]);
       });
       const selected=state.hotspot?rows.find(s=>s.id===state.selectedSite):null;
       if(selected)L.circleMarker([selected.y,selected.x],{radius:11,color:'black',weight:3,opacity:1,fill:false,interactive:false}).addTo(window.__siteSelectionLayer);
@@ -315,7 +326,7 @@
   }
   render=function(){
     shellReady=true;
-    if(pendingHash){const p=pendingHash;pendingHash=null;els.reports.innerHTML='<p class="empty" role="status">Loading night records…</p>';setMode('night',{hash:p});return}
+    if(pendingHash){const p=pendingHash;pendingHash=null;setMode('night',{hash:p});return}
     if(!active()){original.render();return}
     syncControls();const rows=filteredSites();
     els.summary.textContent=hotspotResultSummary(rows.length);

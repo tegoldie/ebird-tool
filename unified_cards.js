@@ -2,7 +2,7 @@
 function probabilityInterval(sp,month,prob){
   const bounds=month?sp.monthlyIntervals?.[month-1]:sp.interval;
   if(!Array.isArray(bounds)||bounds.length!==2||!bounds.every(Number.isFinite))return '';
-  const [lo,hi]=bounds;const label=`80% interval: ${fmtPct(lo)} to ${fmtPct(hi)}. Expected probability ${fmtPct(prob)}. Conditional on the seasonal pattern.`;
+  const [lo,hi]=bounds;const label=`Chance on a visit ${fmtPct(prob)}. 80% interval: ${fmtPct(lo)} to ${fmtPct(hi)}.`;
   return `<div class="prob-interval" role="img" aria-label="${esc(label)}" title="${esc(label)}"><div class="interval-rail"><span class="interval-band" style="left:${lo*100}%;width:${(hi-lo)*100}%"></span></div><div class="interval-limits" data-low="${lo}" data-high="${hi}"><span>${fmtPct(lo)}</span><span>${fmtPct(hi)}</span></div></div>`;
 }
 function layoutIntervalLabels(card){
@@ -30,13 +30,13 @@ function layoutIntervalLabels(card){
 })();
 function occurrenceLabel(sp) {
   if (!(sp.flags || []).some(flag => flag === 'one off' || flag === 'one off occurrence')) return '';
-  if (!Array.isArray(sp.recordedDates) || sp.recordedDates.length !== 2) return 'One off occurrence';
+  if (!Array.isArray(sp.recordedDates) || sp.recordedDates.length !== 2) return 'One-off occurrence';
   const dates = sp.recordedDates.map(date => String(date).split('-').map(Number));
-  if (!dates.every(date => date.length === 3 && date.every(Number.isFinite) && date[1] >= 1 && date[1] <= 12)) return 'One off occurrence';
+  if (!dates.every(date => date.length === 3 && date.every(Number.isFinite) && date[1] >= 1 && date[1] <= 12)) return 'One-off occurrence';
   const [[startYear,startMonth],[endYear,endMonth]] = dates;
   const start = MONTHS[startMonth - 1], end = MONTHS[endMonth - 1];
-  if (startYear !== endYear) return `One off occurrence: ${start} ${startYear}–${end} ${endYear}`;
-  return `One off occurrence: ${startMonth === endMonth ? start : `${start}–${end}`} ${startYear}`;
+  if (startYear !== endYear) return `One-off occurrence: ${start} ${startYear}–${end} ${endYear}`;
+  return `One-off occurrence: ${startMonth === endMonth ? start : `${start}–${end}`} ${startYear}`;
 }
 function card(r,month,site){
   const sp=r.sp,image=speciesImages[sp.taxonName||sp.name.replace(/ \(exotic\)$/,'')],oneOff=occurrenceLabel(sp);
@@ -44,5 +44,5 @@ function card(r,month,site){
   const credit=image?`<span class="photo-credit">Photo: ${image.author||'Wikimedia Commons contributor'} · <a href="${esc(image.source)}" target="_blank" rel="noopener noreferrer">${esc(image.license||'Wikimedia Commons')}</a> · cropped</span>`:'';
   const interval=probabilityInterval(sp,month,r.prob),chart=speciesMonthChart(sp,month,site);
   const key=esc(JSON.stringify([site.id,sp.name]));
-  return `<article class="species-card unified-card ${r.focal?'species-card-focal':''}" data-site-id="${esc(site.id)}" data-species-key="${key}"><div class="species-top ${image?'has-photo':''}">${photo}<div class="species-name"><span>${esc(sp.name)}</span></div><div class="probability">${fmtPct(r.prob)}<span class="visit-caption">chance on<br>a visit</span></div></div><div class="species-main">${interval}${chart}</div>${oneOff?'<div class="species-callout occurrence-callout">'+esc(oneOff)+'</div>':''}<details data-site-id="${esc(site.id)}" data-species-key="${key}"><summary>More details</summary><div class="detail-row detail-row-compact"><span><b>${fmtSpeciesScore(r.contrib)}</b> ${month?`rarity points in ${MONTHS[month-1]}`:'rarity points'}</span><span><b>${fmtSpeciesScore(sp.rarity)}</b> rarity weight</span></div>${credit}</details></article>`;
+  return `<article class="species-card unified-card ${r.focal?'species-card-focal':''}" data-site-id="${esc(site.id)}" data-species-key="${key}"><div class="species-top ${image?'has-photo':''}">${photo}<div class="species-name">${esc(sp.name)}</div><div class="probability">${fmtPct(r.prob)}<span class="visit-caption">chance on<br>a visit</span></div></div><div class="species-main">${interval}${chart}</div>${oneOff?'<div class="species-callout occurrence-callout">'+esc(oneOff)+'</div>':''}<details data-site-id="${esc(site.id)}" data-species-key="${key}"><summary>More details</summary><div class="detail-row detail-row-compact"><span><b>${fmtSpeciesScore(r.contrib)}</b> ${month?`rarity points in ${MONTHS[month-1]}`:'rarity points'}</span><span><b>${fmtSpeciesScore(sp.rarity)}</b> rarity weight</span></div>${credit}</details></article>`;
 }
