@@ -340,8 +340,6 @@ async function loadAllSpeciesScores() {
       }
     }, true);
     els.reports.addEventListener('click', event => {
-      const clear = day() && event.target.closest('[data-clear-filter]');
-      if (clear) return clearFromFilterBar(clear.dataset.clearFilter);
       const uncertainty = day() && event.target.closest('[data-show-uncertainty]');
       if (uncertainty) {
         qs('#dayUncertainty').showModal();
@@ -489,12 +487,13 @@ async function loadAllSpeciesScores() {
     const moreOpen = state.reportDisclosures[`more:${site.id}`];
     const selected = moreOpen && supporting.find(row => row.sp.name === supportingSelections.get(site.id));
     const preview = selected ? card({...selected, supporting:true}, view.month, site) : '';
-    return `<article class="site-card site-card-open day-report day-report-open" data-report-id="${site.id}"><div class="report-sticky" aria-hidden="true" inert><div class="sticky-summary">${state.hotspot ? `<div class="active-filter-bar" role="group" aria-label="Active filters">${activeFilterTags(true)}</div>` : ''}${reportIdentity(site,{sticky:true,monthControl:monthChip(site,view)})}${speciesKey()}</div><div class="sticky-full-name" hidden>${esc(hotspotIdentity(site).name)}</div></div>${header(site,view,true)}<div class="day-report-body"><section class="section">${speciesKey()}<p class="section-caption">${thresholdNote()}</p><div class="species-grid">${rows.slice(0,count).map(row=>card(row,view.month,site)).join('')}${preview}</div><button class="btn show-more-species" type="button" data-load-more onclick="showMoreBirds('${site.id}')" ${count>=rows.length?'hidden':''}>Show more</button><span class="load-status" role="status" aria-live="polite"></span></section></div><section class="section supporting-section"><details class="supporting" data-supporting-site="${site.id}" ${moreOpen?'open data-loaded="true"':''}><summary><span class="more-species-label">Other species</span></summary><div class="supporting-content">${moreOpen?supportingContent(site,supporting):''}</div></details></section></article>`;
+    return `<article class="site-card site-card-open day-report day-report-open" data-report-id="${site.id}"><div class="report-sticky" aria-hidden="true" inert><div class="sticky-summary">${reportIdentity(site,{sticky:true,monthControl:monthChip(site,view)})}${speciesKey()}</div><div class="sticky-full-name" hidden>${esc(hotspotIdentity(site).name)}</div></div>${header(site,view,true)}<div class="day-report-body"><section class="section">${speciesKey()}<p class="section-caption">${thresholdNote()}</p><div class="species-grid">${rows.slice(0,count).map(row=>card(row,view.month,site)).join('')}${preview}</div><button class="btn show-more-species" type="button" data-load-more onclick="showMoreBirds('${site.id}')" ${count>=rows.length?'hidden':''}>Show more</button><span class="load-status" role="status" aria-live="polite"></span></section></div><section class="section supporting-section"><details class="supporting" data-supporting-site="${site.id}" ${moreOpen?'open data-loaded="true"':''}><summary><span class="more-species-label">Other species</span></summary><div class="supporting-content">${moreOpen?supportingContent(site,supporting):''}</div></details></section></article>`;
   };
 
   const filterBar = qs('#activeFilterBar');
+  const mainControls = qs('.filter-grid');
   const workspace = qs('#modeWorkspace');
-  let filterAnchor, filterHeight = 0, gridObserver, headerFrame;
+  let filterHeight = 0, gridObserver, headerFrame;
   let reportHeaders = [];
   const stickyObserver = new ResizeObserver(entries => entries.forEach(({target}) => {
     target.parentElement.style.setProperty('--sticky-height', `${target.offsetHeight}px`);
@@ -507,7 +506,7 @@ async function loadAllSpeciesScores() {
     updateReportHeaders();
   }
   function updateFilterBar() {
-    filterBar.hidden = !filterAnchor || filterAnchor.getBoundingClientRect().bottom > 0;
+    filterBar.hidden = !filterBar.childElementCount || mainControls.getBoundingClientRect().bottom > 0;
     measureFilterBar();
   }
   function queueStickyUpdate() {
@@ -521,23 +520,15 @@ async function loadAllSpeciesScores() {
   window.addEventListener('scroll', queueStickyUpdate, {passive:true});
   window.addEventListener('resize', queueStickyUpdate);
   new ResizeObserver(measureFilterBar).observe(filterBar);
-  function activeFilterTags(inReport = false) {
+  new ResizeObserver(queueStickyUpdate).observe(mainControls);
+  function activeFilterTags() {
     const site = state.hotspot && sites.find(item => item.id === state.selectedSite);
     const tag = (kind,label,value) => `<span class="active-filter-tag">${label ? `<span class="active-filter-kind">${label}</span>` : ''}<strong>${esc(value)}</strong><button type="button" data-clear-filter="${kind}" aria-label="Clear ${kind}">×</button></span>`;
     return (day() && (state.species || site) ? '<span class="active-filter-kind filter-strip-label">Filters</span>' : '')
       + (state.species ? tag('species','Species',state.species) : '')
-      + (site ? tag('hotspot',inReport ? '' : 'Selected hotspot',inReport ? 'Only this hotspot' : hotspotIdentity(site).name) : '');
+      + (site ? tag('hotspot',day() ? 'Only this hotspot' : 'Selected hotspot',hotspotIdentity(site).name) : '');
   }
   function renderActiveFilters() {
-    const site = state.hotspot && sites.find(item => item.id === state.selectedSite);
-    // A selected hotspot's day-mode filters live in its sticky report header.
-    if (day() && site) {
-      filterAnchor = null;
-      updateFilterBar();
-      return;
-    }
-    filterAnchor = site ? els.hotspot.closest('.filter-block')
-      : state.species ? els.species.closest('.filter-block') : null;
     const tags = activeFilterTags();
     if (filterBar.dataset.tags !== tags) {
       filterBar.dataset.tags = tags;
