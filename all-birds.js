@@ -125,10 +125,9 @@ async function loadAllSpeciesScores() {
     return isAllBirds() ? 'Species with a 10% or more chance on a visit in any month'
       : 'Species with more than 0.1 rarity points in any month';
   }
-  function speciesKey(view) {
-    const period = view.month ? MONTHS[view.month - 1] : 'an average month';
-    const cutoff = isAllBirds() ? `Under 10% chance in ${period}` : 'Under 0.1 rarity points in the selected month';
-    return `<div class="species-key"><span><i class="interval-swatch" aria-hidden="true"></i>80% interval · <button type="button" class="text-button" data-show-uncertainty>Learn more</button></span><span><i class="below-cutoff-swatch" aria-hidden="true"></i>${cutoff}</span></div>`;
+  function speciesKey() {
+    const cutoff = isAllBirds() ? '10% chance' : '0.1 rarity points';
+    return `<div class="species-key"><span><i class="interval-swatch" aria-hidden="true"></i>80% interval · <button type="button" class="text-button" data-show-uncertainty>Learn more</button></span><span><i class="below-cutoff-swatch" aria-hidden="true"></i>Under ${cutoff} in the selected month</span></div>`;
   }
   function setSupportingCard(detail, name) {
     const id = detail.dataset.supportingSite;
@@ -472,7 +471,7 @@ async function loadAllSpeciesScores() {
     const moreOpen = state.reportDisclosures[`more:${site.id}`];
     const selected = moreOpen && supporting.find(row => row.sp.name === supportingSelections.get(site.id));
     const preview = selected ? card({...selected, supporting:true}, view.month, site) : '';
-    return `<article class="site-card site-card-open day-report day-report-open" data-report-id="${site.id}"><div class="report-sticky" aria-hidden="true" inert><div class="sticky-summary">${state.hotspot ? `<div class="active-filter-bar" role="group" aria-label="Active filters">${activeFilterTags(true)}</div>` : ''}${reportIdentity(site,{sticky:true,monthControl:monthChip(site,view)})}${speciesKey(view)}</div><div class="sticky-full-name" hidden>${esc(hotspotIdentity(site).name)}</div></div>${header(site,view,true)}<div class="day-report-body"><section class="section">${speciesKey(view)}<p class="section-caption">${thresholdNote()}</p><div class="species-grid">${rows.slice(0,count).map(row=>card(row,view.month,site)).join('')}${preview}</div><button class="btn show-more-species" type="button" data-load-more onclick="showMoreBirds('${site.id}')" ${count>=rows.length?'hidden':''}>Show more cards</button><span class="load-status" role="status" aria-live="polite"></span></section></div><section class="section supporting-section"><details class="supporting" data-supporting-site="${site.id}" ${moreOpen?'open data-loaded="true"':''}><summary><span class="more-species-label">Other species</span></summary><div class="supporting-content">${moreOpen?supportingContent(site,supporting):''}</div></details></section></article>`;
+    return `<article class="site-card site-card-open day-report day-report-open" data-report-id="${site.id}"><div class="report-sticky" aria-hidden="true" inert><div class="sticky-summary">${state.hotspot ? `<div class="active-filter-bar" role="group" aria-label="Active filters">${activeFilterTags(true)}</div>` : ''}${reportIdentity(site,{sticky:true,monthControl:monthChip(site,view)})}${speciesKey()}</div><div class="sticky-full-name" hidden>${esc(hotspotIdentity(site).name)}</div></div>${header(site,view,true)}<div class="day-report-body"><section class="section">${speciesKey()}<p class="section-caption">${thresholdNote()}</p><div class="species-grid">${rows.slice(0,count).map(row=>card(row,view.month,site)).join('')}${preview}</div><button class="btn show-more-species" type="button" data-load-more onclick="showMoreBirds('${site.id}')" ${count>=rows.length?'hidden':''}>Show more cards</button><span class="load-status" role="status" aria-live="polite"></span></section></div><section class="section supporting-section"><details class="supporting" data-supporting-site="${site.id}" ${moreOpen?'open data-loaded="true"':''}><summary><span class="more-species-label">Other species</span></summary><div class="supporting-content">${moreOpen?supportingContent(site,supporting):''}</div></details></section></article>`;
   };
 
   const filterBar = qs('#activeFilterBar');
