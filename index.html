@@ -329,11 +329,11 @@
           <span class="rarity-times" aria-hidden="true">&times;</span>
           <div><strong>Rarity weight</strong><span>How rare is the species generally?</span></div>
         </div>
-        <p><strong>Which species are listed.</strong> A species makes the main species list if it has more than 0.1 rarity points at the hotspot in an average month or in at least one calendar month. For the rarest species, a probability just over 10% can be enough. The more common a species is, the higher its probability at the hotspot needs to be, and the most common species never qualify.</p>
-        <p><strong>How they're ordered.</strong> Species are ordered by their rarity points in an average month. A species' rarity points may rise and fall through the year, for example, for summer migrants. In months when a species drops below 0.1 rarity points, it is shown with hatching.</p>
+        <p><strong>Which species are listed.</strong> A species makes the main species list if it has more than 0.1 rarity points at the hotspot in at least one month. For the rarest species, a probability just over 10% can be enough. The more common a species is, the higher its probability at the hotspot needs to be, and the most common species never qualify.</p>
+        <p><strong>How they're ordered.</strong> Species are ordered by their rarity points in an average month. A species' rarity points may rise and fall through the year, for example if it migrates. In months when a species drops below 0.1 rarity points, it is shown with hatching.</p>
         <p><strong>Total rarity points.</strong> Hotspots are ordered by their total rarity points: the sum of the rarity points of all species recorded there. Total rarity points is the same as:</p>
         <blockquote>If I took 20 checklists from eBird at random and then visited the hotspot, how many species would I expect to see that weren't on any of the checklists?</blockquote>
-        <p><strong>Excellent</strong> 5 or more · <strong>Good</strong> 3.5 to 5 · <strong>Fair</strong> 2 to 3.5 · <strong>Quiet</strong> under 2</p>
+        <p><strong>Excellent</strong> 5 or more total rarity points · <strong>Good</strong> 3.5 to 5 · <strong>Fair</strong> 2 to 3.5 · <strong>Quiet</strong> under 2</p>
       </div>
     </div>
   </template>
@@ -501,14 +501,15 @@
       if(document.body.dataset.mode==='night'){
         return `${total}${state.species?` reporting ${state.species}`:''} ${location}`;
       }
+      const bestMonth=state.sort==='peak';
       const period=state.sort==='month'?` in ${MONTH_FULL[state.month-1]}`
-        :state.sort==='peak'?'':' in an average month';
+        :bestMonth?` in ${count===1?'its':'their'} best month`:' in an average month';
       if(state.species){
         const top=count===30?'30 best hotspots':total;
         const cutoff=thresholdOn()?(isAllBirds()?' (25 or more expected species)':' (good or excellent only)'):'';
         return `${top} for ${state.species} ${location}${period}${cutoff}`;
       }
-      if(!thresholdOn())return `${total} ${location}`;
+      if(!thresholdOn())return `${total} ${location}${bestMonth?period:''}`;
       if(isAllBirds())return `${total} with 25 or more expected species ${location}${period}`;
       return `${total} ${count===1?'is':'are'} good or excellent ${location}${period}`;
     }
