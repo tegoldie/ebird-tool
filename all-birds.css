@@ -297,12 +297,12 @@ body:not([data-mode=night]) {
 .main-filter-grid .control { position:relative; }
 .main-filter-grid .control label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .mode-workspace[data-birds-mode=night] { --control-icon:var(--muted); --control-border:var(--line); }
-.main-filter-grid .control :is(input,select),.report-month-button {
+.main-filter-grid .control :is(input,select),.report-select-button {
   display:block; width:100%; min-width:0; background:var(--panel); border:1px solid var(--control-border,#E3DACC); border-radius:12px;
   min-height:48px; padding:9px 12px 9px 44px; color:var(--ink); font:400 16px/1.3 Figtree,Inter,system-ui,sans-serif;
 }
 .main-filter-grid .control select[hidden] { display:none; }
-.main-filter-grid .control > svg,.report-month-button > svg {
+.main-filter-grid .control > svg,.report-select-button > svg {
   position:absolute; width:18px; height:18px; top:15px; left:16px;
   color:var(--control-icon,#8A7F73); pointer-events:none;
 }
@@ -311,24 +311,24 @@ body:not([data-mode=night]) .suggest-wrap:has(.search-clear:not(.hidden)) input 
 }
 body:not([data-mode=night]) .search-clear { color:var(--blue); }
 body:not([data-mode=night]) .month-filter-box { position:relative; border:0; }
-.report-month-picker { position:relative; }
-.report-month-button {
+.report-select-picker { position:relative; }
+.report-select-button {
   display:flex; align-items:center; justify-content:space-between; gap:10px; text-align:left; cursor:pointer;
 }
-.report-month-button::after,.hotspot-month-chip::after {
+.report-select-button::after,.hotspot-month-chip::after {
   content:""; width:6px; height:6px; border:solid currentColor; border-width:0 2px 2px 0;
   transform:rotate(45deg) translateY(-2px); pointer-events:none;
 }
-.report-month-options {
+.report-select-options {
   position:absolute; z-index:50; top:calc(100% + 4px); left:0; right:0;
   max-height:min(460px,55vh); overflow:auto;
   padding:4px; border:1px solid var(--soft-line); border-radius:8px; background:var(--panel); box-shadow:0 5px 16px #231e1a24;
 }
-.report-month-options button {
+.report-select-options button {
   display:block; width:100%; border:0; border-radius:5px; padding:10px 11px;
   background:none; color:var(--ink); font:inherit; text-align:left; cursor:pointer;
 }
-.report-month-options button:hover,.report-month-options button[aria-pressed=true] { background:var(--blue-soft); color:var(--blue); }
+.report-select-options button:hover,.report-select-options button[aria-pressed=true] { background:var(--blue-soft); color:var(--blue); }
 
 body:not([data-mode=night]) .mode-workspace #mapPanel { border:0; }
 body:not([data-mode=night]) .map-wrap {
@@ -404,6 +404,8 @@ body:not([data-mode=night]) .supporting-section { padding:0 0 18px; }
 body:not([data-mode=night]) .species-grid { gap:14px 16px; }
 .species-key { display:flex; flex-wrap:wrap; align-items:center; gap:5px 16px; color:var(--muted); font-size:12px; }
 .species-key>span { display:inline-flex; flex-wrap:wrap; align-items:center; gap:4px; }
+.species-key>.below-cutoff-key { flex-wrap:nowrap; }
+.below-cutoff-key .below-cutoff-swatch { flex:none; }
 .day-report-body .species-key { border-top:1px dashed var(--line); padding-top:10px; }
 .day-report-body .section-caption { margin:8px 0 13px; font-weight:600; }
 .interval-swatch {
@@ -462,6 +464,9 @@ body:not([data-mode=night]) .active-filter-tag button { color:var(--blue); backg
   .day-report .show-more-species { width:100%; }
 }
 @container (max-width:295px) {
+  body[data-birds=rare] .species-key>.below-cutoff-key { font-size:10px; gap:3px; }
+  body[data-birds=rare] .below-cutoff-key .below-cutoff-swatch { width:12px; }
+  body[data-birds=rare]:not([data-mode=night]) .report-sticky .species-key { padding-inline:5px; }
   body:not([data-mode=night]) .report-sticky [data-sticky-name] {
     display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; white-space:normal;
   }

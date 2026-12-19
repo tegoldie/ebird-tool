@@ -95,7 +95,7 @@ async function loadAllSpeciesScores() {
     card, toggleSiteDetails};
   let bestMonthNote;
   let supportingCardScrollSpacer;
-  const reportMonthPickers = [];
+  const reportPickers = [];
   const INITIAL_ROWS = 5;
   const BATCH_ROWS = 8;
   const CARD_THRESHOLD = .1;
@@ -141,9 +141,9 @@ async function loadAllSpeciesScores() {
       : 'Species with more than 0.1 rarity points in any month';
   }
   function speciesKey() {
-    const cutoff = isAllBirds() ? '10% chance' : '0.1 rarity points';
+    const cutoff = isAllBirds() ? 'Under 10% chance in the selected month' : 'Under 0.1 rarity points in selected month';
     const rarityLink = isAllBirds() ? '' : ' · <button type="button" class="text-button" data-show-rarity aria-label="Learn more about rarity points">Learn more</button>';
-    return `<div class="species-key"><span><i class="interval-swatch" aria-hidden="true"></i>80% interval · <button type="button" class="text-button" data-show-uncertainty aria-label="Learn more about the 80% interval">Learn more</button></span><span><i class="below-cutoff-swatch" aria-hidden="true"></i>Under ${cutoff} in the selected month${rarityLink}</span></div>`;
+    return `<div class="species-key"><span><i class="interval-swatch" aria-hidden="true"></i>80% interval · <button type="button" class="text-button" data-show-uncertainty aria-label="Learn more about the 80% interval">Learn more</button></span><span class="below-cutoff-key"><i class="below-cutoff-swatch" aria-hidden="true"></i><span>${cutoff}${rarityLink}</span></span></div>`;
   }
   function setSupportingCard(detail, name) {
     const id = detail.dataset.supportingSite;
@@ -268,28 +268,32 @@ async function loadAllSpeciesScores() {
     return block;
   }
 
-  function initReportMonthPicker(select, control, id, label) {
+  function initReportPicker(select, control, id, label, kind) {
+    const monthPicker = kind === 'month';
     select.hidden = true;
-    control.classList.add('report-month-picker');
-    control.insertAdjacentHTML('beforeend', `<button type="button" id="${id}Button" class="report-month-button" aria-expanded="false" aria-controls="${id}Options">${controlIcon('month')}<span></span></button><div id="${id}Options" class="report-month-options" role="group" aria-label="${label}" hidden>${[...select.options].filter(option => option.value).map(option => `<button type="button" data-report-month="${option.value}">${esc(option.text)}</button>`).join('')}</div>`);
-    const trigger = control.querySelector('.report-month-button'), options = control.querySelector('.report-month-options');
+    control.classList.add('report-select-picker');
+    control.insertAdjacentHTML('beforeend', `<button type="button" id="${id}Button" class="report-select-button" aria-expanded="false" aria-controls="${id}Options">${controlIcon(monthPicker ? 'month' : 'map')}<span></span></button><div id="${id}Options" class="report-select-options" role="group" aria-label="${label}" hidden>${[...select.options].filter(option => option.value).map(option => `<button type="button" data-report-${kind}="${esc(option.value)}" value="${esc(option.value)}">${esc(option.text)}</button>`).join('')}</div>`);
+    const trigger = control.querySelector('.report-select-button'), options = control.querySelector('.report-select-options');
     const buttons = [...options.querySelectorAll('button')];
-    reportMonthPickers.push({select,trigger,buttons,label});
+    reportPickers.push({select,trigger,buttons,label});
     function toggle(open, restoreFocus = false) {
       options.hidden = !open;
       trigger.setAttribute('aria-expanded', String(open));
-      if (open) buttons.find(button => button.dataset.reportMonth === select.value)?.focus();
+      if (open) buttons.find(button => button.value === select.value)?.focus();
       if (restoreFocus) trigger.focus({preventScroll:true});
     }
     trigger.addEventListener('click', () => toggle(options.hidden));
     options.addEventListener('click', event => {
-      const choice = event.target.closest('[data-report-month]');
+      const choice = event.target.closest('button');
       if (!choice) return;
-      const reselecting = choice.dataset.reportMonth === select.value;
-      select.value = choice.dataset.reportMonth;
-      readAndRender({target:select});
+      const reselecting = choice.value === select.value;
+      if (!reselecting || monthPicker) {
+        select.value = choice.value;
+        readAndRender({target:select});
+      }
       toggle(false, true);
-      if (select === els.sort && !reselecting && state.sort === 'month') qs('#reportCalendarButton').focus({preventScroll:true});
+      if (!reselecting && select === els.sort && state.sort === 'month') qs('#reportCalendarButton').focus({preventScroll:true});
+      if (!reselecting && select === els.region && state.region === 'choose-region') qs('#reportRegionChoiceButton').focus({preventScroll:true});
     });
     control.addEventListener('keydown', event => {
       if (options.hidden) return;
@@ -313,13 +317,13 @@ async function loadAllSpeciesScores() {
   initControls = function() {
     original.initControls();
     records(); state.birdMode ||= 'rare';
-    initReportMonthPicker(els.sort,els.sort.closest('.month-filter-box'),'reportMonth','Report month');
-    initReportMonthPicker(els.month,els.month.closest('.control'),'reportCalendar','Choose month');
+    initReportPicker(els.sort,els.sort.closest('.month-filter-box'),'reportMonth','Report month','month');
+    initReportPicker(els.month,els.month.closest('.control'),'reportCalendar','Choose month','month');
     const grid = qs('.filter-grid');
     const speciesBlock = prepareChooseField(els.species,()=>state.species,'search');
     const hotspotBlock = prepareChooseField(els.hotspot,()=>state.hotspot,'pin');
-    els.region.insertAdjacentHTML('beforebegin',controlIcon('map'));
-    els.regionChoice.insertAdjacentHTML('beforebegin',controlIcon('map'));
+    initReportPicker(els.region,els.region.closest('.control'),'reportRegion','Region','region');
+    initReportPicker(els.regionChoice,els.regionChoice.closest('.control'),'reportRegionChoice','Choose region','region');
     grid.append(els.region.closest('.filter-block'),els.sort.closest('.filter-block'),speciesBlock,hotspotBlock);
     grid.classList.add('main-filter-grid');
     bestMonthNote=document.createElement('p');bestMonthNote.id='bestMonthNote';bestMonthNote.className='best-month-note';bestMonthNote.hidden=true;
@@ -408,13 +412,13 @@ async function loadAllSpeciesScores() {
     bestMonthNote.hidden=!day() || state.sort!=='peak';
     bestMonthNote.textContent=state.species ? 'Each hotspot is shown in its best month for this species' : 'Each hotspot is shown in its own best month';
     if (day() && thresholdOn()) state.threshold = isAllBirds() ? '25' : '3.5';
+    for (const {select,trigger,buttons,label} of reportPickers) {
+      const value = select.selectedOptions[0]?.text || 'Average month';
+      trigger.querySelector('span').textContent = value;
+      trigger.setAttribute('aria-label', `${label}: ${value}`);
+      buttons.forEach(button => button.setAttribute('aria-pressed', String(button.value === select.value)));
+    }
     if (day()) {
-      for (const {select,trigger,buttons,label} of reportMonthPickers) {
-        const value = select.selectedOptions[0]?.text || 'Average month';
-        trigger.querySelector('span').textContent = value;
-        trigger.setAttribute('aria-label', `${label}: ${value}`);
-        buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.reportMonth === select.value)));
-      }
       const label = els.threshold.closest('.best-hotspots');
       const all = isAllBirds();
       label.querySelector('.best-hotspots-text').textContent = all ? 'Show best hotspots only' : 'Show good or excellent only';
