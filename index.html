@@ -507,7 +507,7 @@
       if(state.species){
         const top=count===30?'30 best hotspots':total;
         const cutoff=thresholdOn()?(isAllBirds()?' (25 or more expected species)':' (good or excellent only)'):'';
-        return `${top} for ${state.species} ${location}${period}${cutoff}`;
+        return `${top} shown for ${state.species} ${location}${period}${bestMonth?' for the species':''}${cutoff}`;
       }
       if(!thresholdOn())return `${total} ${location}${bestMonth?period:''}`;
       if(isAllBirds())return `${total} with 25 or more expected species ${location}${period}`;
