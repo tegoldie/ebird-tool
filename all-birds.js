@@ -574,7 +574,7 @@ async function loadAllSpeciesScores() {
   renderReports = function(rows) {
     records();
     els.reports.querySelectorAll('details[data-species-key]').forEach(d => {state.reportDisclosures[d.dataset.speciesKey]=d.open;});
-    els.reports.innerHTML = rows.map((site,i)=>siteHtml(site,i+1)).join('') || '<p class="empty">No matching sites.</p>';
+    els.reports.innerHTML = rows.map(site=>siteHtml(site)).join('');
     restoreDisclosures(els.reports); watchReports();
   };
 })();
