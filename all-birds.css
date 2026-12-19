@@ -155,7 +155,6 @@ body[data-mode=night] .toolbar .control :is(input,select){background:var(--panel
 .report-result-count{text-align:left;font-size:.78rem}
 .map-visibility{display:flex;align-items:baseline;gap:12px;padding:0 16px 12px}
 .map-panel:not(.open) .map-visibility{padding-top:10px}
-.map-visibility-link{flex:none;white-space:nowrap;padding:0;border:0;background:none;color:var(--blue);font-size:.78rem;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 #mapPanel .mock-map{isolation:isolate}
 .map-legend-controls{align-items:center}
 .map-legend-controls .legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
@@ -260,15 +259,15 @@ body:not([data-mode=night]) {
   --line:#E8E0D3; --soft-line:#E2D9CB; --blue:#1D4E89; --blue-soft:#E4ECF6;
   --shadow:none;
 }
-body:not([data-mode=night]) .page { width:min(1280px,100%); padding:52px 30px 60px; }
-body:not([data-mode=night]) .explanation-topbar {
+.page { width:min(1280px,100%); padding:52px 30px 60px; }
+.explanation-topbar {
   row-gap:16px; padding-bottom:30px; margin-inline:10px; border-bottom:1px solid var(--soft-line);
 }
-body:not([data-mode=night]) .report-title { font-size:44px; line-height:1.1; font-weight:700; letter-spacing:-.022em; }
-body:not([data-mode=night]) .report-caption { max-width:920px; font-size:19px; line-height:1.65; }
-body:not([data-mode=night]) .topbar-actions { gap:5px 20px; align-self:start; margin-top:9px; }
-body:not([data-mode=night]) .topbar-actions :is(a,button) { color:var(--blue); font-family:inherit; font-size:16px; font-weight:400; line-height:1.4; }
-body:not([data-mode=night]) .topbar-actions :is(.night-mode-link-icon,.expand-icon,.feedback-link > [aria-hidden]) { display:none; }
+:is(body:not([data-mode=night]),.explanation-topbar) .report-title { font-size:44px; line-height:1.1; font-weight:700; letter-spacing:-.022em; }
+.report-caption { max-width:920px; font-size:19px; line-height:1.65; }
+.topbar-actions { gap:5px 20px; align-self:start; margin-top:9px; }
+.topbar-actions :is(a,button) { color:var(--blue); font-family:inherit; font-size:16px; font-weight:400; line-height:1.4; }
+.topbar-actions :is(.night-mode-link-icon,.expand-icon,.feedback-link > [aria-hidden]) { display:none; }
 
 .mode-workspace:is([data-birds-mode=all],[data-birds-mode=rare]) {
   --mode-accent:var(--blue); --mode-divider:var(--line); --panel-inset:36px;
@@ -350,7 +349,6 @@ body:not([data-mode=night]) .map-legend-controls .legend-row { font-size:13px; }
 body:not([data-mode=night]) .best-hotspots { font-size:13px; color:var(--ink); font-weight:400; }
 body:not([data-mode=night]) .best-hotspots input { accent-color:var(--blue); }
 body:not([data-mode=night]) .map-visibility { padding:18px 0; }
-body:not([data-mode=night]) #toggleMapBtn { display:none; }
 body:not([data-mode=night]) .report-result-count { font-size:14px; color:#6A5F55; }
 
 body:not([data-mode=night]) .day-report { container-type:inline-size; }
@@ -442,12 +440,12 @@ body:not([data-mode=night]) .active-filter-tag button { color:var(--blue); backg
 #dayRarityDetails .technical-section-body { padding-inline:0; }
 
 @media(max-width:700px) {
-  body:not([data-mode=night]) .page { padding:20px 12px 56px; }
-  body:not([data-mode=night]) .explanation-topbar { padding:0 4px 18px; margin:0; grid-template-columns:1fr; row-gap:10px; }
-  body:not([data-mode=night]) .report-title { font-size:26px; }
-  body:not([data-mode=night]) .topbar-actions { grid-row:auto; grid-column:1; justify-content:flex-start; gap:4px 14px; margin-top:0; }
-  body:not([data-mode=night]) .topbar-actions :is(a,button) { font-size:14px; }
-  body:not([data-mode=night]) .report-caption { font-size:15px; }
+  .page { padding:20px 12px 56px; }
+  .explanation-topbar { padding:0 4px 18px; margin:0; grid-template-columns:1fr; row-gap:10px; }
+  :is(body:not([data-mode=night]),.explanation-topbar) .report-title { font-size:26px; }
+  .topbar-actions { grid-row:auto; grid-column:1; justify-content:flex-start; gap:4px 14px; margin-top:0; }
+  .topbar-actions :is(a,button) { font-size:14px; }
+  .report-caption { font-size:15px; }
   .mode-workspace:is([data-birds-mode=all],[data-birds-mode=rare]) { --panel-inset:14px; margin-top:61px; }
   .mode-workspace:is([data-birds-mode=all],[data-birds-mode=rare]) .bird-mode-buttons { inset-inline:6px; }
   .mode-workspace:is([data-birds-mode=all],[data-birds-mode=rare]) .bird-mode-buttons button { flex:1; padding-inline:8px; }

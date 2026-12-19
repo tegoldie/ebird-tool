@@ -44,7 +44,6 @@ body[data-mode=night] .active-filter-tag{background:var(--panel);border-color:#5
 body[data-mode=night] .active-filter-tag button{background:#1d2b43;border-color:#52637d}
 body[data-mode=night] .active-filter-tag button:hover{background:#2c3c57}
 
-body[data-mode=night] .page { width:min(1280px,100%); padding-inline:30px; }
 body[data-mode=night] .mode-workspace { border:0; box-shadow:none; }
 body[data-mode=night] .mode-workspace .bird-mode-buttons { border-bottom:0; }
 body[data-mode=night] .mode-workspace>.toolbar { padding-inline:36px; }
@@ -60,7 +59,6 @@ body[data-mode=night] .map-legend-controls { border-radius:0 0 8px 8px; }
   body[data-mode=night] .main-filter-grid > .choose-control { grid-row:2; }
 }
 @media(max-width:700px) {
-  body[data-mode=night] .page { padding-inline:12px; }
   body[data-mode=night] .mode-workspace>.toolbar { padding-inline:14px; }
   body[data-mode=night] .night-report .day-header-context { margin-left:0; }
 }
