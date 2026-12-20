@@ -410,7 +410,7 @@ async function loadAllSpeciesScores() {
     if (!bestMonthNote) return;
     document.body.dataset.birds = isAllBirds() ? 'all' : 'rare';
     bestMonthNote.hidden=!day() || state.sort!=='peak';
-    bestMonthNote.textContent=state.species ? 'Each hotspot is shown in its best month for this species' : 'Each hotspot is shown in its own best month';
+    bestMonthNote.textContent=state.species ? 'Hotspots are shown in their best month for the selected species' : 'Each hotspot is shown in its own best month';
     if (day() && thresholdOn()) state.threshold = isAllBirds() ? '25' : '3.5';
     for (const {select,trigger,buttons,label} of reportPickers) {
       const value = select.selectedOptions[0]?.text || 'Average month';
