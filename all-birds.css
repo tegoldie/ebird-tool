@@ -430,7 +430,7 @@ body:not([data-mode=night]) .sticky-summary {
   box-shadow:0 3px 8px #231e1a15;
 }
 body:not([data-mode=night]) .report-sticky .report-identity { align-items:center; padding:8px 11px; }
-body:not([data-mode=night]) .report-sticky .report-name { font-size:18px; }
+body:not([data-mode=night]) .report-sticky .report-name { flex:0 1 auto; font-size:18px; }
 body:not([data-mode=night]) .active-filter-bar { background:#F1F5FB; border-color:#C9D6E8; }
 body:not([data-mode=night]) .active-filter-tag { background:var(--panel); border-color:#9CB5D0; }
 body:not([data-mode=night]) .active-filter-tag button { color:var(--blue); background:transparent; }
