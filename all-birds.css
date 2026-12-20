@@ -101,7 +101,7 @@ body[data-mode=night] .choose-toolbar :is(button,input):focus-visible{outline-co
 .bird-mode-description li{margin:0}
 .bird-mode-description li + li{margin-top:.6em}
 .bird-mode-description blockquote{margin:8px 0 0;padding:7px 12px;border-left:3px solid var(--line);font-style:italic}
-.rarity-equation{display:flex;align-items:center;gap:8px;margin:10px 0}
+.rarity-equation{display:flex;align-items:baseline;gap:8px;margin:10px 0}
 .rarity-equation div{display:grid;gap:3px;padding:8px 10px;border:1px solid #a9cbb4;border-radius:8px;background:#e6f3e9;color:#1e4931}
 .rarity-times{font-size:1.15rem}
 @media(max-width:560px){

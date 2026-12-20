@@ -247,7 +247,7 @@
 <meta name="carto-basemap-key" content="">
 <link rel="stylesheet" href="night-mode.css?v=7827e273f31e">
 <link rel="stylesheet" href="unified_cards.css?v=0c7f9e7472c4">
-<link rel="stylesheet" href="all-birds.css?v=4fe96c8f5651">
+<link rel="stylesheet" href="all-birds.css?v=32c02b559726">
 </head>
 <body>
   <main class="page">
@@ -323,7 +323,7 @@
     <div id="rare-details" class="mode-explanation-content" hidden>
       <button class="mode-explanation-close" type="button" aria-label="Close details" aria-controls="rare-details">×</button>
       <div class="technical-section-body">
-        <p>Rare Birds Mode works by giving each species rarity points at each hotspot:</p>
+        <p>Hotspots and the species within each hotspot are ordered using rarity points.</p>
         <div class="rarity-equation" role="group" aria-label="Rarity points equal chance on a visit multiplied by rarity weight">
           <div><strong>Rarity Points</strong></div>
           <span class="rarity-times" aria-hidden="true">=</span>
@@ -331,12 +331,12 @@
           <span class="rarity-times" aria-hidden="true">&times;</span>
           <div><strong>Rarity weight</strong><span>How rare is the species generally?</span></div>
         </div>
-        <p><strong>Which species are listed.</strong> A species is listed at a hotspot if it has more than 0.1 rarity points there in at least one month. For the rarest species, a chance just over 10% can be enough. The more common a species is, the higher its chance at the hotspot needs to be, and the most common species never qualify.</p>
-        <p><strong>How they're ordered.</strong> Species are ordered by their rarity points in an average month. A species' rarity points may rise and fall through the year, for example if it migrates. In months when a species drops below 0.1 rarity points, it is shown with a sage header.</p>
-        <p><strong>Total rarity points.</strong> Hotspots are ordered by their total rarity points: the sum of the rarity points of all species recorded there. Total rarity points is the same as:</p>
+        <p><strong>Which species are shown:</strong> A species is shown at a hotspot if it has more than 0.1 rarity points there in at least one month. For the rarest species, a chance just over 10% can be enough. The more common a species is, the higher its chance at the hotspot needs to be, and the most common species never qualify.</p>
+        <p><strong>How species are ordered:</strong> Species are ordered by their rarity points in an average month. A species' rarity points may rise and fall through the year, for example if it migrates. In months when a species drops below 0.1 rarity points, it is shown with a sage header.</p>
+        <p><strong>How hotspots are ordered:</strong> Hotspots are ordered by their total rarity points: the sum of the rarity points of all species recorded there. Total rarity points is the same as:</p>
         <blockquote>If I took 20 checklists from eBird at random and then visited the hotspot, how many species would I expect to see that weren't on any of the checklists?</blockquote>
         <p><strong>Excellent</strong> 5 or more total rarity points · <strong>Good</strong> 3.5 to 5 · <strong>Fair</strong> 2 to 3.5 · <strong>Quiet</strong> under 2</p>
-        <p>Chances on a visit are calculated using a probability model. <a class="text-button" data-technical-link href="#probability-model" aria-haspopup="dialog">Learn more</a></p>
+        <p><strong>Chances on a visit</strong> are calculated using the <a class="text-button" data-technical-link href="#probability-model" aria-haspopup="dialog">probability model</a>.</p>
       </div>
     </div>
   </template>
