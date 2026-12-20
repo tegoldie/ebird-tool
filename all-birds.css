@@ -466,10 +466,13 @@ body:not([data-mode=night]) .active-filter-tag button { color:var(--blue); backg
   .report-score-line { gap:4px 6px; }
   .day-report .show-more-species { width:100%; }
 }
+@container (max-width:320px) {
+  body[data-birds=rare] .report-legend { padding-inline:5px; }
+  body[data-birds=rare] .below-cutoff-key .below-cutoff-swatch { width:16px; }
+}
 @container (max-width:295px) {
   body[data-birds=rare] .species-key>.below-cutoff-key { font-size:10px; gap:3px; }
   body[data-birds=rare] .below-cutoff-key .below-cutoff-swatch { width:12px; }
-  body[data-birds=rare] .report-legend { padding-inline:5px; }
   body:not([data-mode=night]) .report-sticky [data-sticky-name] {
     display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; white-space:normal;
   }
