@@ -461,6 +461,7 @@
     function syncControls(){const hotspot=!!state.hotspot;els.region.disabled=false;els.regionChoice.disabled=false;els.threshold.disabled=false;els.sort.disabled=false;els.species.disabled=false;els.region.value=state.region;els.regionChoice.value=state.regionChoice;els.threshold.checked=thresholdOn();els.sort.value=state.sort;els.month.value=state.month;els.species.value=state.species;els.hotspot.value=state.hotspot;els.regionChoiceControl.classList.toggle('hidden',state.region!=='choose-region');els.monthControl.classList.toggle('hidden',state.sort!=='month');els.clearHotspot.classList.toggle('hidden',!hotspot);els.clearSpecies.classList.toggle('hidden',!state.species);els.technicalInfoCard.classList.toggle('open',state.technicalInfoOpen);els.technicalInfo.classList.toggle('hidden',!state.technicalInfoOpen);els.technicalInfoBtn.setAttribute('aria-expanded',String(state.technicalInfoOpen));els.mapPanel.classList.toggle('open',state.mapOpen);els.mapBody.classList.toggle('hidden',!state.mapOpen)}
     async function selectSpecies(name){if(!speciesNames.includes(name))return false;const version=beginSelection(),view=state;showLoadMessage('Loading species…');try{await ensureSpecies(name)}catch(error){if(selectionIsCurrent(version,view)){syncControls();showLoadMessage('Species data could not be loaded.',()=>selectSpecies(name))}return false}if(!selectionIsCurrent(version,view))return false;clearLoadMessage();if(state.hotspot)exitHotspot();if(!state.species){state.speciesReturn={sort:state.sort,month:state.month,threshold:state.threshold};state.threshold='off'}state.species=name;state.sort='peak';state.siteViews={};state.mapNeedsFit=true;els.species.value=name;els.speciesSuggestions.classList.add('hidden');render();return true}
     const speciesAliases={
+      "Black-backed Bittern":["Little Bittern"],
       "Plumed Egret":["Intermediate Egret"],
       "Pacific Reef-Heron":["Reef Egret"],
       "Scarlet Myzomela":["Scarlet Honeyeater"],
@@ -504,7 +505,15 @@
       "Superb Fairywren":["Blue Wren","Superb Blue Wren"],
       "Australian Ibis":["Bin Chicken"]
     };
-    function renderSpeciesSuggestions(){const norm=s=>s.trim().toLowerCase().replace(/['’‘ʼ]/g,'').replace(/grey/g,'gray').replace(/[\s\u002d\u2010-\u2015]+/g,'');const q=norm(els.species.value);if(document.activeElement!==els.species||!q||q===norm(state.species)){els.speciesSuggestions.classList.add('hidden');return}const matches=[...new Set([...speciesNames.filter(s=>norm(s).includes(q)),...Object.entries(speciesAliases).filter(([canonical,aliases])=>speciesNames.includes(canonical)&&aliases.some(alias=>norm(alias).includes(q))).map(([canonical])=>canonical)])].slice(0,8);if(!matches.length){els.speciesSuggestions.classList.add('hidden');return}els.speciesSuggestions.innerHTML=matches.map(s=>`<button class="suggestion" type="button" data-species="${esc(s)}">${esc(s)}</button>`).join('');els.speciesSuggestions.classList.remove('hidden');els.speciesSuggestions.querySelectorAll('[data-species]').forEach(btn=>btn.addEventListener('click',()=>selectSpecies(btn.dataset.species)))}
+    const normalizeSpeciesSearch = s=>s.trim().toLowerCase().replace(/['’‘ʼ]/g,'').replace(/grey/g,'gray').replace(/[\s\u002d\u2010-\u2015]+/g,'');
+    function matchingSpeciesNames(names, query) {
+      const nameMatches = names.filter(name => normalizeSpeciesSearch(name).includes(query));
+      const aliasMatches = Object.entries(speciesAliases)
+        .filter(([name, aliases]) => names.includes(name) && aliases.some(alias => normalizeSpeciesSearch(alias).includes(query)))
+        .map(([name]) => name);
+      return [...new Set([...nameMatches, ...aliasMatches])].slice(0,8);
+    }
+    function renderSpeciesSuggestions(){const q=normalizeSpeciesSearch(els.species.value);if(document.activeElement!==els.species||!q||q===normalizeSpeciesSearch(state.species)){els.speciesSuggestions.classList.add('hidden');return}const matches=matchingSpeciesNames(speciesNames,q);if(!matches.length){els.speciesSuggestions.classList.add('hidden');return}els.speciesSuggestions.innerHTML=matches.map(s=>`<button class="suggestion" type="button" data-species="${esc(s)}">${esc(s)}</button>`).join('');els.speciesSuggestions.classList.remove('hidden');els.speciesSuggestions.querySelectorAll('[data-species]').forEach(btn=>btn.addEventListener('click',()=>selectSpecies(btn.dataset.species)))}
     function clearHotspot() {
       beginSelection();
       exitHotspot();
@@ -714,7 +723,7 @@
     async function bootstrap(){try{sites=await fetchJson('data/summary.json');await loadAllSpeciesScores();initControls();applyHashState();await Promise.all(Object.keys(state.siteDetails).filter(id=>state.siteDetails[id]).map(id=>ensureSiteDetails(id)));if(state.hotspot&&state.selectedSite)await ensureSiteDetails(state.selectedSite);if(speciesNames.includes(state.species))await ensureSpecies(state.species);render()}catch(error){els.reports.innerHTML='<p class="empty">The report data could not be loaded. Please refresh the page.</p>';console.error(error)}}
     // Started by night-mode.js after the mode adapters are installed.
   </script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="unified_cards.js?v=05e4e1f63aa1"></script><script src="all-birds.js?v=be26d4633ba9"></script><script src="night-mode.js?v=0d1c9f7c9808"></script></body>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="unified_cards.js?v=05e4e1f63aa1"></script><script src="all-birds.js?v=be26d4633ba9"></script><script src="night-mode.js?v=d2685de9ea0a"></script></body>
 </html>
 
 

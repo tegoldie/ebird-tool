@@ -230,11 +230,10 @@
   };
   renderSpeciesSuggestions=function(){
     if(!active())return original.renderSpeciesSuggestions();
-    const norm=s=>s.trim().toLowerCase().replace(/grey/g,'gray').replace(/[\s\u002d\u2010-\u2015]+/g,'');
-    const q=norm(els.species.value);
+    const q=normalizeSpeciesSearch(els.species.value);
     if(document.activeElement!==els.species){els.speciesSuggestions.classList.add('hidden');return}
-    const browse=!q||q===norm(state.species);
-    const matches=browse?night.data.nocturnalSpecies:night.data.species.filter(s=>norm(s).includes(q)).slice(0,8);
+    const browse=!q||q===normalizeSpeciesSearch(state.species);
+    const matches=browse?night.data.nocturnalSpecies:matchingSpeciesNames(night.data.species,q);
     if(!matches.length){els.speciesSuggestions.classList.add('hidden');return}
     els.speciesSuggestions.innerHTML=matches.map(s=>`<button class="suggestion" type="button" data-species="${esc(s)}">${esc(s)}</button>`).join('');
     els.speciesSuggestions.classList.remove('hidden');
