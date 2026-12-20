@@ -399,15 +399,19 @@ body:not([data-mode=night]) .report-collapse-arrow { width:28px; color:var(--blu
   .day-report .day-header-chart { width:340px; margin-left:0; }
 }
 
-body:not([data-mode=night]) .day-report-body>.section { padding:0 0 16px; }
+body:not([data-mode=night]) .day-report-body>.section:first-child { padding:0 0 16px; }
 body:not([data-mode=night]) .supporting-section { padding:0 0 18px; }
 body:not([data-mode=night]) .species-grid { gap:14px 16px; }
 .species-key { display:flex; flex-wrap:wrap; align-items:center; gap:5px 16px; color:var(--muted); font-size:12px; }
 .species-key>span { display:inline-flex; flex-wrap:wrap; align-items:center; gap:4px; }
 .species-key>.below-cutoff-key { flex-wrap:nowrap; }
 .below-cutoff-key .below-cutoff-swatch { flex:none; }
-.day-report-body .species-key { border-top:1px dashed var(--line); padding-top:10px; }
-.day-report-body .section-caption { margin:8px 0 13px; font-weight:600; }
+.day-report-open>.section-caption { margin:10px 0 13px; font-weight:600; }
+.report-legend {
+  position:sticky; bottom:0; z-index:12; padding:8px 11px max(8px,env(safe-area-inset-bottom));
+  background:var(--panel); border:1px solid var(--line); border-radius:10px; box-shadow:0 -3px 8px #231e1a15;
+}
+.report-legend .species-key { font-size:11px; }
 .interval-swatch {
   position:relative; flex:none; width:30px; height:10px; border-radius:10px; background:#EFE8DC;
 }
@@ -425,9 +429,8 @@ body:not([data-mode=night]) .sticky-summary {
   background:var(--panel); border:1px solid var(--line); border-radius:10px;
   box-shadow:0 3px 8px #231e1a15;
 }
-body:not([data-mode=night]) .report-sticky .report-identity { align-items:center; padding:8px 11px 4px; }
+body:not([data-mode=night]) .report-sticky .report-identity { align-items:center; padding:8px 11px; }
 body:not([data-mode=night]) .report-sticky .report-name { font-size:18px; }
-body:not([data-mode=night]) .report-sticky .species-key { padding:0 11px 8px; font-size:11px; }
 body:not([data-mode=night]) .active-filter-bar { background:#F1F5FB; border-color:#C9D6E8; }
 body:not([data-mode=night]) .active-filter-tag { background:var(--panel); border-color:#9CB5D0; }
 body:not([data-mode=night]) .active-filter-tag button { color:var(--blue); background:transparent; }
@@ -466,7 +469,7 @@ body:not([data-mode=night]) .active-filter-tag button { color:var(--blue); backg
 @container (max-width:295px) {
   body[data-birds=rare] .species-key>.below-cutoff-key { font-size:10px; gap:3px; }
   body[data-birds=rare] .below-cutoff-key .below-cutoff-swatch { width:12px; }
-  body[data-birds=rare]:not([data-mode=night]) .report-sticky .species-key { padding-inline:5px; }
+  body[data-birds=rare] .report-legend { padding-inline:5px; }
   body:not([data-mode=night]) .report-sticky [data-sticky-name] {
     display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; white-space:normal;
   }
