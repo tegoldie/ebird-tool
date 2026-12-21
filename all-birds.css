@@ -106,12 +106,14 @@ body[data-mode=night] .choose-toolbar :is(button,input):focus-visible{outline-co
 .bird-mode-description li + li{margin-top:.6em}
 .bird-mode-description blockquote{margin:8px 0 0;padding:7px 12px;border-left:3px solid var(--line);font-style:italic}
 .rarity-equation{display:flex;align-items:baseline;gap:8px;margin:10px 0}
-.rarity-equation div{display:grid;gap:3px;padding:8px 10px;border:1px solid #a9cbb4;border-radius:8px;background:#e6f3e9;color:#1e4931}
+.rarity-result,.rarity-factors{display:contents}
+.rarity-term{display:grid;gap:3px;padding:8px 10px;border:1px solid #a9cbb4;border-radius:8px;background:#e6f3e9;color:#1e4931}
 .rarity-times{font-size:1.15rem}
 @media(max-width:560px){
-  .rarity-equation{gap:5px}
-  .rarity-equation div{min-width:0;padding:6px 7px;overflow-wrap:anywhere}
-  .rarity-equation>div:first-child{flex-shrink:0;white-space:nowrap;overflow-wrap:normal}
+  .rarity-equation{flex-direction:column;align-items:stretch;gap:6px}
+  .rarity-result,.rarity-factors{display:flex;align-items:baseline;gap:5px}
+  .rarity-term{min-width:0;padding:6px 7px;overflow-wrap:break-word}
+  .rarity-factors .rarity-term{flex:1 1 0}
 }
 body[data-mode=night] :is(.toolbar,.technical-section,.bird-mode-description,.bird-mode-buttons button){
   background:var(--panel);color:var(--ink);border-color:var(--line)

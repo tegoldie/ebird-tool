@@ -247,7 +247,7 @@
 <meta name="carto-basemap-key" content="">
 <link rel="stylesheet" href="night-mode.css?v=7c358935b861">
 <link rel="stylesheet" href="unified_cards.css?v=18cd96d914e9">
-<link rel="stylesheet" href="all-birds.css?v=981f15597a10">
+<link rel="stylesheet" href="all-birds.css?v=2eb97d4ca9f0">
 </head>
 <body>
   <main class="page">
@@ -294,7 +294,26 @@
     <dialog id="dayRarityDetails" aria-labelledby="dayRarityTitle">
       <form method="dialog"><button type="submit" class="text-button">Close</button></form>
       <h2 id="dayRarityTitle">Rarity points</h2>
-      <div class="rarity-dialog-content"></div>
+      <div class="technical-section-body">
+        <p>Hotspots and the species at each hotspot are ordered using rarity points.</p>
+        <div class="rarity-equation" role="group" aria-label="Rarity points equal chance on a visit multiplied by rarity weight">
+          <div class="rarity-result">
+            <div class="rarity-term"><strong>Rarity points</strong></div>
+            <span class="rarity-times" aria-hidden="true">=</span>
+          </div>
+          <div class="rarity-factors">
+            <div class="rarity-term"><strong>Chance on a visit</strong><span>How likely are you to record the species at this hotspot?</span></div>
+            <span class="rarity-times" aria-hidden="true">&times;</span>
+            <div class="rarity-term"><strong>Rarity weight</strong><span>How rare is the species generally?</span></div>
+          </div>
+        </div>
+        <p>Chances on a visit are calculated using the <a class="text-button" data-technical-link href="#probability-model" aria-haspopup="dialog">probability model</a>.</p>
+        <p>A species is shown at a hotspot if it has more than 0.1 rarity points there in at least one month. Rarer species need a lower chance on a visit to be shown: for the rarest, a chance just over 10% can be enough. The most common species never qualify.</p>
+        <p>Under each hotspot, species are ordered by their rarity points in an average month.</p>
+        <p>Hotspots are ordered by their total rarity points: the sum of the rarity points of all species recorded there. Total rarity points is the answer to this question:</p>
+        <blockquote>If you took 20 checklists from eBird at random and then visited the hotspot, how many species would you expect to record that weren't on any of the checklists?</blockquote>
+        <p><strong>Excellent</strong> 5 or more · <strong>Good</strong> 3.5 to under 5 · <strong>Fair</strong> 2 to under 3.5 · <strong>Quiet</strong> under 2</p>
+      </div>
     </dialog>
     <div class="mode-workspace" id="modeWorkspace">
     <div class="active-filter-slot">
@@ -320,26 +339,7 @@
     <p>Hotspots are ordered by the number of species you can expect to find on one visit. Click a hotspot to see which species you could find there. The chances shown are a guide, not a precise prediction. <a class="text-button" data-technical-link href="#technicalDetailsTitle" aria-haspopup="dialog">Learn more</a></p>
   </template>
   <template id="mode-copy-rare">
-    <p>Rare Birds Mode screens out common species and focuses on the birds that make each hotspot worth the trip. The rarer the species, the more it counts. <button type="button" class="mode-explanation-link" aria-expanded="false" aria-controls="rare-details">Details</button></p>
-    <div id="rare-details" class="mode-explanation-content" hidden>
-      <button class="mode-explanation-close" type="button" aria-label="Close details" aria-controls="rare-details">×</button>
-      <div class="technical-section-body">
-        <p>Hotspots and the species at each hotspot are ordered using rarity points.</p>
-        <div class="rarity-equation" role="group" aria-label="Rarity points equal chance on a visit multiplied by rarity weight">
-          <div><strong>Rarity points</strong></div>
-          <span class="rarity-times" aria-hidden="true">=</span>
-          <div><strong>Chance on a visit</strong><span>How likely are you to record the species at this hotspot?</span></div>
-          <span class="rarity-times" aria-hidden="true">&times;</span>
-          <div><strong>Rarity weight</strong><span>How rare is the species generally?</span></div>
-        </div>
-        <p>Chances on a visit are calculated using the <a class="text-button" data-technical-link href="#probability-model" aria-haspopup="dialog">probability model</a>.</p>
-        <p>A species is shown at a hotspot if it has more than 0.1 rarity points there in at least one month. Rarer species need a lower chance on a visit to be shown: for the rarest, a chance just over 10% can be enough. The most common species never qualify.</p>
-        <p>Under each hotspot, species are ordered by their rarity points in an average month.</p>
-        <p>Hotspots are ordered by their total rarity points: the sum of the rarity points of all species recorded there. Total rarity points is the answer to this question:</p>
-        <blockquote>If you took 20 checklists from eBird at random and then visited the hotspot, how many species would you expect to record that weren't on any of the checklists?</blockquote>
-        <p><strong>Excellent</strong> 5 or more · <strong>Good</strong> 3.5 to under 5 · <strong>Fair</strong> 2 to under 3.5 · <strong>Quiet</strong> under 2</p>
-      </div>
-    </div>
+    <p>Rare Birds Mode screens out common species and focuses on the birds that make each hotspot worth the trip. The rarer the species, the <button type="button" class="text-button" data-show-rarity aria-haspopup="dialog">more it counts</button>.</p>
   </template>
   <template id="mode-copy-night">
     <p>You're in Night Mode. Explore where nocturnal species like owls and frogmouths have been recorded at night. Hotspots are ordered by the number of nocturnal species recorded there.</p>
@@ -759,7 +759,7 @@
     async function bootstrap(){try{sites=await fetchJson('data/summary.json');await loadAllSpeciesScores();initControls();applyHashState();await Promise.all(Object.keys(state.siteDetails).filter(id=>state.siteDetails[id]).map(id=>ensureSiteDetails(id)));if(state.hotspot&&state.selectedSite)await ensureSiteDetails(state.selectedSite);if(speciesNames.includes(state.species))await ensureSpecies(state.species);render()}catch(error){els.reports.innerHTML='<p class="empty">The report data could not be loaded. Please refresh the page.</p>';console.error(error)}}
     // Started by night-mode.js after the mode adapters are installed.
   </script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="unified_cards.js?v=306a3b432fdb"></script><script src="all-birds.js?v=59cbb3d78e71"></script><script src="night-mode.js?v=249f8e4f1c10"></script></body>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="unified_cards.js?v=306a3b432fdb"></script><script src="all-birds.js?v=98371334bd36"></script><script src="night-mode.js?v=249f8e4f1c10"></script></body>
 </html>
 
 

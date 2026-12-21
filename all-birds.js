@@ -337,16 +337,13 @@ async function loadAllSpeciesScores() {
         if (!detail.open && supportingSelections.has(detail.dataset.supportingSite)) setSupportingCard(detail);
       }
     }, true);
+    qs('#modeWorkspace').addEventListener('click', event => {
+      if (day() && event.target.closest('[data-show-rarity]')) qs('#dayRarityDetails').showModal();
+    });
     els.reports.addEventListener('click', event => {
       const uncertainty = day() && event.target.closest('[data-show-uncertainty]');
       if (uncertainty) {
         qs('#dayUncertainty').showModal();
-        return;
-      }
-      if (day() && event.target.closest('[data-show-rarity]')) {
-        const dialog = qs('#dayRarityDetails');
-        dialog.querySelector('.rarity-dialog-content').replaceChildren(qs('#rare-details .technical-section-body').cloneNode(true));
-        dialog.showModal();
         return;
       }
       const chartMonth = day() && event.target.closest('[data-chart-month]');
