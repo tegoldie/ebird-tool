@@ -29,21 +29,11 @@ function layoutIntervalLabels(card){
   new MutationObserver(scan).observe(root,{childList:true,subtree:true});scan();
   document.fonts?.ready.then(()=>watched.forEach(layoutIntervalLabels));
 })();
-function occurrenceLabel(sp) {
-  if (!(sp.flags || []).some(flag => flag === 'one off' || flag === 'one off occurrence')) return '';
-  if (!Array.isArray(sp.recordedDates) || sp.recordedDates.length !== 2) return 'One-off occurrence';
-  const dates = sp.recordedDates.map(date => String(date).split('-').map(Number));
-  if (!dates.every(date => date.length === 3 && date.every(Number.isFinite) && date[1] >= 1 && date[1] <= 12)) return 'One-off occurrence';
-  const [[startYear,startMonth],[endYear,endMonth]] = dates;
-  const start = MONTHS[startMonth - 1], end = MONTHS[endMonth - 1];
-  if (startYear !== endYear) return `One-off occurrence: ${start} ${startYear}–${end} ${endYear}`;
-  return `One-off occurrence: ${startMonth === endMonth ? start : `${start}–${end}`} ${startYear}`;
-}
 function card(r,month,site){
-  const sp=r.sp,image=speciesImages[sp.taxonName||sp.name.replace(/ \(exotic\)$/,'')],oneOff=occurrenceLabel(sp);
+  const sp=r.sp,image=speciesImages[sp.taxonName||sp.name.replace(/ \(exotic\)$/,'')];
   const photo=image?`<a class="species-photo-link" href="${esc(image.source)}" target="_blank" rel="noopener noreferrer"><img class="species-photo" src="${image.src}" alt="${esc(sp.name)}" loading="lazy" decoding="async"></a>`:'';
   const credit=image?`<span class="photo-credit">Photo: ${image.author||'Wikimedia Commons contributor'} · <a href="${esc(image.source)}" target="_blank" rel="noopener noreferrer">${esc(image.license||'Wikimedia Commons')}</a> · cropped</span>`:'';
   const interval=probabilityInterval(sp,month,r.prob),chart=speciesMonthChart(sp,month,site);
   const key=esc(JSON.stringify([site.id,sp.name]));
-  return `<article class="species-card unified-card ${r.focal?'species-card-focal':''}" data-site-id="${esc(site.id)}" data-species-key="${key}"><div class="species-top ${image?'has-photo':''}">${photo}<div class="species-card-stats"><div class="species-name">${esc(sp.name)}</div><div class="probability"><span>${fmtPct(r.prob)}</span><button type="button" class="visit-caption text-button" data-show-uncertainty aria-haspopup="dialog">chance on<br>a visit</button></div>${interval}</div></div>${chart?`<div class="species-main">${chart}</div>`:''}${oneOff?'<div class="species-callout occurrence-callout">'+esc(oneOff)+'</div>':''}<details data-site-id="${esc(site.id)}" data-species-key="${key}"><summary>More details</summary><div class="detail-row detail-row-compact"><span><b>${fmtSpeciesScore(r.contrib)}</b> ${month?`rarity points in ${MONTHS[month-1]}`:'rarity points'}</span><span><b>${fmtSpeciesScore(sp.rarity)}</b> rarity weight</span></div>${credit}</details></article>`;
+  return `<article class="species-card unified-card ${r.focal?'species-card-focal':''}" data-site-id="${esc(site.id)}" data-species-key="${key}"><div class="species-top ${image?'has-photo':''}">${photo}<div class="species-card-stats"><div class="species-name">${esc(sp.name)}</div><div class="probability"><span>${fmtPct(r.prob)}</span><button type="button" class="visit-caption text-button" data-show-uncertainty aria-haspopup="dialog">chance on<br>a visit</button></div>${interval}</div></div>${chart?`<div class="species-main">${chart}</div>`:''}<details data-site-id="${esc(site.id)}" data-species-key="${key}"><summary>More details</summary><div class="detail-row detail-row-compact"><span><b>${fmtSpeciesScore(r.contrib)}</b> ${month?`rarity points in ${MONTHS[month-1]}`:'rarity points'}</span><span><b>${fmtSpeciesScore(sp.rarity)}</b> rarity weight</span></div>${credit}</details></article>`;
 }

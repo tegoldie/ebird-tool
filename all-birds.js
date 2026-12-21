@@ -55,7 +55,8 @@ function hotspotIdentity(site) {
   return {name, warnings: [...warnings]};
 }
 function reportWarnings(labels) {
-  return labels.map(label => `<span class="badge badge-orange report-warning">${esc(label)}</span>`).join('');
+  return labels.filter(label => !/^all records at this hotspot were made\b/i.test(label))
+    .map(label => `<span class="badge badge-orange report-warning">${esc(label)}</span>`).join('');
 }
 const reportChevron = '<svg class="report-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function reportIdentity(site,{sticky=false,monthControl='',score,preview=''}={}) {

@@ -147,7 +147,7 @@
 <!-- Optional CARTO basemap key restricted to the deployed report origin. -->
 <meta name="carto-basemap-key" content="">
 <link rel="stylesheet" href="night-mode.css?v=775a42592ae4">
-<link rel="stylesheet" href="unified_cards.css?v=a6188040caec">
+<link rel="stylesheet" href="unified_cards.css?v=ac4d1b613057">
 <link rel="stylesheet" href="all-birds.css?v=3f6e50b37fba">
 </head>
 <body>
@@ -291,7 +291,7 @@
     const regions=["Sydney East", "Sydney West", "Blue Mountains", "Central Coast", "Illawarra", "Lower Hunter", "Shoalhaven", "Canberra region", "Lithgow and Capertee Valley"];
     let sites=[];
     function makeSite(r,i){const[id,name,group,region,score,checklists,x,y]=r;const hasSeasonality=i%5!==1;const monthly=hasSeasonality?MONTHS.map((_,idx)=>+(score+Math.sin((idx+i)/2.1)*.55+((i%4)-1.5)*.08).toFixed(3)):null;const monthlyChecklists=hasSeasonality?MONTHS.map((_,idx)=>Math.max(1,Math.round(checklists*(.06+((idx+i*3)%7)*.012)))):null;const species=speciesNames.map((sp,j)=>makeSpecies(sp,j,i));const flags=[];if(!hasSeasonality)flags.push('no monthly scores');return{id,name,group,region,score,checklists,monthlyChecklists,x,y,monthly,species,hasSeasonality,flags}}
-    function makeSpecies(name,j,i){const rarity=Math.max(.05,Math.min(.99,.18+((j*17+i*7)%75)/100));const base=Math.max(.01,Math.min(.92,.04+((j*11+i*5)%48)/100));const contribution=+(base*rarity).toFixed(3);const seasonal=['Swift Parrot','Rose Robin','Buff-rumped Thornbill','Brown-headed Honeyeater','Fuscous Honeyeater','Noisy Friarbird','Scarlet Myzomela','Pacific Baza','White-throated Gerygone'].includes(name);let monthly=null,monthsLabel='';if(seasonal){const peak=(j*2+i)%12;monthly=MONTHS.map((_,m)=>{const dist=Math.min(Math.abs(m-peak),12-Math.abs(m-peak));return Math.max(0,Math.min(.95,base+(.38-dist*.07))).toFixed(3)*1});monthsLabel=`${MONTHS[(peak+11)%12]}-${MONTHS[(peak+1)%12]}`}const flags=[];if((j+i)%13===0)flags.push('one off');if((j+i)%17===0)flags.push('not seen in last 3y');return{name,overallProb:+base.toFixed(3),contribution,rarity:+rarity.toFixed(3),seasonal:monthsLabel,monthly,flags}}
+    function makeSpecies(name,j,i){const rarity=Math.max(.05,Math.min(.99,.18+((j*17+i*7)%75)/100));const base=Math.max(.01,Math.min(.92,.04+((j*11+i*5)%48)/100));const contribution=+(base*rarity).toFixed(3);const seasonal=['Swift Parrot','Rose Robin','Buff-rumped Thornbill','Brown-headed Honeyeater','Fuscous Honeyeater','Noisy Friarbird','Scarlet Myzomela','Pacific Baza','White-throated Gerygone'].includes(name);let monthly=null,monthsLabel='';if(seasonal){const peak=(j*2+i)%12;monthly=MONTHS.map((_,m)=>{const dist=Math.min(Math.abs(m-peak),12-Math.abs(m-peak));return Math.max(0,Math.min(.95,base+(.38-dist*.07))).toFixed(3)*1});monthsLabel=`${MONTHS[(peak+11)%12]}-${MONTHS[(peak+1)%12]}`}const flags=[];if((j+i)%17===0)flags.push('not seen in last 3y');return{name,overallProb:+base.toFixed(3),contribution,rarity:+rarity.toFixed(3),seasonal:monthsLabel,monthly,flags}}
     const subregions=regions.filter(r=>r!=='Greater Sydney and Illawarra'&&r!=='Sydney surrounds');
     let state={region:'sydney-core',regionChoice:slug(subregions[0]),threshold:'3.5',sort:'overall',month:9,species:'',speciesReturn:null,hotspot:'',mapOpen:true,mapNeedsFit:true,focusSelectedHotspot:false,technicalInfoOpen:false,selectedSite:null,siteViews:{},siteDetails:{},hashReady:false,mapRenderToken:0};
     const els={region:qs('#regionFilter'),regionChoice:qs('#regionChoice'),threshold:qs('#thresholdFilter'),sort:qs('#sortMode'),month:qs('#monthSelect'),species:qs('#speciesSearch'),hotspot:qs('#hotspotSearch'),reports:qs('#reports'),summary:qs('#summaryLine'),mapPanel:qs('#mapPanel'),mapBody:qs('#mapBody'),map:qs('#mockMap'),legend:qs('#legend'),mapZoomLabel:qs('#mapZoomLabel'),technicalInfoCard:qs('#technicalInfoCard'),technicalInfo:qs('#technicalDetailsOverlay'),technicalInfoBtn:qs('#technicalInfoBtn'),technicalInfoClose:qs('#technicalInfoClose'),speciesControl:qs('#speciesControl'),speciesSuggestions:qs('#speciesSuggestions'),hotspotSuggestions:qs('#hotspotSuggestions'),clearHotspot:qs('#clearHotspotBtn'),clearSpecies:qs('#clearSpeciesFiltersBtn')};
@@ -714,7 +714,7 @@
     async function bootstrap(){try{sites=await fetchJson('data/summary.json');await Promise.all([loadAllSpeciesScores(),loadHotspotPreviews()]);initControls();applyHashState();await Promise.all(Object.keys(state.siteDetails).filter(id=>state.siteDetails[id]).map(id=>ensureSiteDetails(id)));if(state.hotspot&&state.selectedSite)await ensureSiteDetails(state.selectedSite);if(speciesNames.includes(state.species))await ensureSpecies(state.species);render()}catch(error){els.reports.innerHTML='<p class="empty">The report data could not be loaded. Please refresh the page.</p>';console.error(error)}}
     // Started by night-mode.js after the mode adapters are installed.
   </script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="unified_cards.js?v=b95bbbf5579f"></script><script src="all-birds.js?v=29a9fcb0565a"></script><script src="night-mode.js?v=ede93adb96ab"></script></body>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="unified_cards.js?v=acc5bd173dc8"></script><script src="all-birds.js?v=ca9b4ba1c87a"></script><script src="night-mode.js?v=ede93adb96ab"></script></body>
 </html>
 
 

@@ -31,10 +31,6 @@
 }
 .unified-card .interval-limits { position:relative; height:14px; line-height:var(--lh-chart-label); }
 .unified-card .interval-limits span { position:absolute; top:0; transform:translateX(-50%); white-space:nowrap; }
-.unified-card .occurrence-callout {
-  margin-top:10px; padding:5px 8px; border-left:3px solid var(--warn-line); border-radius:0 var(--r-sm) var(--r-sm) 0;
-  background:var(--warn-bg); color:var(--warn-ink); font-size:var(--fs-11); line-height:var(--lh-label);
-}
 .unified-card details { margin-top:10px; }
 .unified-card details > summary { list-style:none; color:var(--muted); font-size:var(--fs-14); font-weight:var(--fw-regular); }
 .unified-card details > summary::-webkit-details-marker { display:none; }
