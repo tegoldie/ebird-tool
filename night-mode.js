@@ -146,8 +146,12 @@
     for(const panel of description.querySelectorAll('[data-mode-copy]'))panel.hidden=panel.dataset.modeCopy!==selected;
     bestMonthNote.hidden=active()||state.sort!=='peak';
     bestMonthNote.textContent=state.species
-      ? 'Hotspots are shown in their best month for the selected species.'
-      : 'Each hotspot is shown in its own best month.';
+      ? 'Hotspots are shown in their best month for the selected species. '
+      : 'Each hotspot is shown in its own best month. ';
+    if (!bestMonthNote.hidden) {
+      const paragraph=description.querySelector(`[data-mode-copy="${selected}"] > p`);
+      if (bestMonthNote.parentElement!==paragraph)paragraph.prepend(bestMonthNote);
+    }
 
   }
 
@@ -173,10 +177,9 @@
       });
     const description=document.createElement('div');
     description.className='bird-mode-description';
-    bestMonthNote=document.createElement('p');
+    bestMonthNote=document.createElement('span');
     bestMonthNote.className='best-month-lead';
     bestMonthNote.hidden=true;
-    description.append(bestMonthNote);
     for(const mode of Object.keys(modeLabels)){
       const panel=document.createElement('div');
       panel.dataset.modeCopy=mode;
@@ -273,7 +276,7 @@
     if(!open)return `<article class="site-card day-report night-report" data-report-id="${site.id}">${header}</article>`;
     const main=site.species.filter(p=>night.preset.has(p.name)), other=site.species.filter(p=>!night.preset.has(p.name));
     const otherExpanded=state.otherOpen[site.id]??other.some(p=>p.name===state.species);
-    return `<article class="site-card site-card-open day-report day-report-open night-report" data-report-id="${site.id}"><div class="report-sticky" aria-hidden="true">${reportIdentity(site,{sticky:true})}<div class="sticky-full-name" hidden>${name}</div></div>${header}<section class="section"><div class="species-grid">${main.length?main.map(p=>speciesCard(p,site)).join(''):'<p class="empty">No nocturnal species were recorded.</p>'}</div>${other.length?`<details class="supporting night-other" data-night-other="${site.id}" ${otherExpanded?'open':''}><summary><span class="more-species-label">Other species</span><span>(${other.length})</span></summary><div class="chip-wrap">${other.map(p=>`<span class="species-chip ${state.species===p.name?'night-focal':''}">${esc(p.name)} <b>${number(p.checklists)}</b></span>`).join('')}</div></details>`:''}</section></article>`;
+    return `<article class="site-card site-card-open day-report day-report-open night-report" data-report-id="${site.id}"><div class="report-sticky" aria-hidden="true">${reportIdentity(site,{sticky:true})}<div class="sticky-full-name" hidden>${name}</div></div>${header}<section class="section"><div class="species-grid">${main.length?main.map(p=>speciesCard(p,site)).join(''):'<p class="empty">No nocturnal species were recorded.</p>'}</div>${other.length?`<details class="supporting night-other" data-night-other="${site.id}" ${otherExpanded?'open':''}><summary><span class="more-species-label">Other species</span><span>(${other.length})</span>${reportChevron}</summary><div class="chip-wrap">${other.map(p=>`<span class="species-chip ${state.species===p.name?'night-focal':''}">${esc(p.name)} <b>${number(p.checklists)}</b></span>`).join('')}</div></details>`:''}</section></article>`;
   }
   function renderMap(rows){
     if(state.mapNeedsFit)night.restoreViewport=false;

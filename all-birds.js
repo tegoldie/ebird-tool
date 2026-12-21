@@ -57,6 +57,7 @@ function hotspotIdentity(site) {
 function reportWarnings(labels) {
   return labels.map(label => `<span class="badge badge-orange report-warning">${esc(label)}</span>`).join('');
 }
+const reportChevron = '<svg class="report-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function reportIdentity(site,{sticky=false,monthControl='',score,preview=''}={}) {
   const name = esc(hotspotIdentity(site).name);
   const band = score === undefined ? tierColors.length - 1 : tierIndex(score, scoreBands());
@@ -64,15 +65,20 @@ function reportIdentity(site,{sticky=false,monthControl='',score,preview=''}={})
   const marker = `<button class="report-map-marker" type="button" aria-label="${mapAction}" style="--marker-fill:${tierColors[band]};--pin-color:${band === 1 || band === 2 ? '#FFFFFF' : '#231E1A'}" onclick="toggleHotspotOnMap('${site.id}')">${controlIcon('pin')}</button>`;
   const title = sticky ? `<button type="button" data-sticky-name aria-expanded="false" title="${name}">${name}</button>` : name;
   const open = !!state.siteDetails[site.id];
-  const chevron = sticky ? '' : `<button class="report-collapse-arrow" type="button" aria-expanded="${open}" aria-label="${open ? 'Collapse' : 'Expand'} ${name}" onclick="toggleSiteDetails('${site.id}')"><svg class="report-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+  const chevron = sticky ? '' : `<button class="report-collapse-arrow" type="button" aria-expanded="${open}" aria-label="${open ? 'Collapse' : 'Expand'} ${name}" onclick="toggleSiteDetails('${site.id}')">${reportChevron}</button>`;
   return `<div class="report-identity">${marker}<h2 class="report-name">${title}</h2>${preview}${chevron}${monthControl}</div>`;
 }
 
-function reportLocationDetails(site,count,label,{countFirst=false}={}) {
+function intervalKey() {
+  return '<span class="interval-key"><i class="interval-swatch" aria-hidden="true"></i><button type="button" class="text-button" data-show-uncertainty>80% interval</button></span>';
+}
+
+function reportLocationDetails(site,count,label,{countFirst=false,includeInterval=false}={}) {
   const region = esc(regionDisplayName(site.region));
   const ebird = `<a href="https://ebird.org/hotspot/${site.id}" target="_blank" rel="noopener noreferrer">eBird link</a>`;
   const checklist = count == null ? '' : `<span class="report-checklist-count">${count.toLocaleString('en-AU')} ${esc(label)}</span>`;
   const parts = countFirst ? [checklist,region,ebird] : [region,checklist,ebird];
+  if(includeInterval)parts.unshift(intervalKey());
   const metadata = parts.filter(Boolean).map(part => `<span>${part}</span>`).join(' <span aria-hidden="true">·</span> ');
   return `<div class="site-meta report-location-details"><span class="report-location-meta">${metadata}</span></div>`;
 }
@@ -232,8 +238,7 @@ function initReportPicker(id,label,items,valueOf,displayText,choose,allowReselec
     return `<div class="chip-wrap">${rows.map(row => `<button type="button" class="species-chip" data-supporting-species="${esc(row.sp.name)}" aria-pressed="${row.sp.name === selected}">${esc(row.sp.name)} <b>${fmtPct(row.prob)}</b></button>`).join('') || '<span class="empty">None.</span>'}</div><p class="section-foot">Select a species to see its card.</p>`;
   }
   function speciesListHeading() {
-    const title = isAllBirds() ? '' : '<h3>Species ordered by <button type="button" class="text-button" data-show-rarity>rarity points</button></h3>';
-    return `<div class="species-list-heading">${title}<span class="interval-key"><i class="interval-swatch" aria-hidden="true"></i><button type="button" class="text-button" data-show-uncertainty>80% interval</button></span></div>`;
+    return `<div class="species-list-heading"><h3>Species ordered by <button type="button" class="text-button" data-show-rarity>rarity points</button></h3>${intervalKey()}</div>`;
   }
   function setSupportingCard(detail, name) {
     const id = detail.dataset.supportingSite;
@@ -547,7 +552,7 @@ function initReportPicker(id,label,items,valueOf,displayText,choose,allowReselec
     const speciesSummary = `<p class="report-target-name">${esc(state.species)}</p><div class="report-score-line report-target-score">${target ? `<span><b>${fmtPct(probability(target,view.month))}</b> chance on a visit in</span>` : '<span>No data for this species</span>'}${monthChip(site,view)}</div>`;
     const identity = hotspotIdentity(site);
     const warnings = reportWarnings([...identity.warnings, ...(site.flags || []).filter(flag => flag !== singleObserverFlag)]);
-    return `<header class="day-report-header${open ? ' expanded-day-header' : ''}"><button class="header-toggle-hit" type="button" aria-expanded="${open}" aria-label="${open?'Collapse':'Expand'} ${esc(identity.name)}" onclick="toggleSiteDetails('${site.id}')"></button><div class="day-header-summary">${reportIdentity(site,{score:view.score,preview:open?'':hotspotPhotoPreview(site)})}<div class="day-header-context">${state.species && !open ? speciesSummary : `<div class="report-score-line">${score}</div>`}${warnings?`<div class="day-header-warnings">${warnings}</div>`:''}</div></div>${open?`<div class="day-header-chart">${headerMonthlyProfile(site,view)}</div>${reportLocationDetails(site,view.checklists,view.checklistLabel.toLowerCase())}`:''}</header>`;
+    return `<header class="day-report-header${open ? ' expanded-day-header' : ''}"><button class="header-toggle-hit" type="button" aria-expanded="${open}" aria-label="${open?'Collapse':'Expand'} ${esc(identity.name)}" onclick="toggleSiteDetails('${site.id}')"></button><div class="day-header-summary">${reportIdentity(site,{score:view.score,preview:open?'':hotspotPhotoPreview(site)})}<div class="day-header-context">${state.species && !open ? speciesSummary : `<div class="report-score-line">${score}</div>`}${warnings?`<div class="day-header-warnings">${warnings}</div>`:''}</div></div>${open?`<div class="day-header-chart">${headerMonthlyProfile(site,view)}</div>${reportLocationDetails(site,view.checklists,view.checklistLabel.toLowerCase(),{includeInterval:isAllBirds()})}`:''}</header>`;
   }
   siteHtml = function(site) {
     records(); const view = siteDisplayView(site), open = !!state.siteDetails[site.id];
@@ -557,7 +562,7 @@ function initReportPicker(id,label,items,valueOf,displayText,choose,allowReselec
     const moreOpen = state.reportDisclosures[`more:${site.id}`];
     const selected = moreOpen && supporting.find(row => row.sp.name === supportingSelections.get(site.id));
     const preview = selected ? card({...selected, supporting:true}, view.month, site) : '';
-    return `<article class="site-card site-card-open day-report day-report-open" data-report-id="${site.id}"><div class="report-sticky" aria-hidden="true" inert><div class="sticky-summary">${reportIdentity(site,{sticky:true,monthControl:monthChip(site,view),score:view.score})}</div><div class="sticky-full-name" hidden>${esc(hotspotIdentity(site).name)}</div></div>${header(site,view,true)}${speciesListHeading()}<div class="day-report-body"><section class="section"><div class="species-grid">${rows.slice(0,count).map(row=>card(row,view.month,site)).join('')}${preview}</div><button class="btn show-more-species" type="button" data-load-more onclick="showMoreBirds('${site.id}')" ${count>=rows.length?'hidden':''}>Show more</button><span class="load-status" role="status" aria-live="polite"></span></section><section class="section supporting-section"><details class="supporting" data-supporting-site="${site.id}" ${moreOpen?'open data-loaded="true"':''}><summary><span class="more-species-label">Other species</span></summary><div class="supporting-content">${moreOpen?supportingContent(site,supporting):''}</div></details></section></div></article>`;
+    return `<article class="site-card site-card-open day-report day-report-open" data-report-id="${site.id}"><div class="report-sticky" aria-hidden="true" inert><div class="sticky-summary">${reportIdentity(site,{sticky:true,monthControl:monthChip(site,view),score:view.score})}</div><div class="sticky-full-name" hidden>${esc(hotspotIdentity(site).name)}</div></div>${header(site,view,true)}${isAllBirds()?'':speciesListHeading()}<div class="day-report-body"><section class="section"><div class="species-grid">${rows.slice(0,count).map(row=>card(row,view.month,site)).join('')}${preview}</div><button class="btn show-more-species" type="button" data-load-more onclick="showMoreBirds('${site.id}')" ${count>=rows.length?'hidden':''}>Show more</button><span class="load-status" role="status" aria-live="polite"></span></section><section class="section supporting-section"><details class="supporting" data-supporting-site="${site.id}" ${moreOpen?'open data-loaded="true"':''}><summary><span class="more-species-label">Other species</span>${reportChevron}</summary><div class="supporting-content">${moreOpen?supportingContent(site,supporting):''}</div></details></section></div></article>`;
   };
 
   const filterBar = qs('#activeFilterBar');

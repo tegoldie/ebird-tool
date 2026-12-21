@@ -3,46 +3,46 @@
   --card-padding-block:12px;
   --card-padding-inline:14px;
   width:100%; max-width:320px; min-width:0; box-sizing:border-box;
-  container-type:inline-size; border:1px solid #EDE6DA; border-radius:12px;
+  container-type:inline-size; border:1px solid var(--line); border-radius:var(--r-md);
   padding:var(--card-padding-block) var(--card-padding-inline);
-  background:var(--panel); box-shadow:0 1px 2px rgba(60,40,20,.04);
+  background:var(--panel); box-shadow:var(--shadow-card);
   transition:transform 160ms ease-out,box-shadow 160ms ease-out;
 }
 .unified-card .species-top { grid-template-columns:minmax(0,1fr); gap:12px; align-items:start; }
 .unified-card .species-top.has-photo { grid-template-columns:88px minmax(0,1fr); }
-.unified-card .species-photo-link,.unified-card .species-photo { width:88px; height:88px; border-radius:10px; }
-.unified-card .species-name { font-size:15px; font-weight:600; line-height:1.25; min-width:0; overflow-wrap:anywhere; hyphens:none; }
+.unified-card .species-photo-link,.unified-card .species-photo { width:88px; height:88px; border-radius:var(--r-md); background:var(--placeholder); }
+.unified-card .species-name { font-size:var(--fs-16); font-weight:var(--fw-semibold); line-height:var(--lh-heading); min-width:0; overflow-wrap:anywhere; hyphens:none; }
 .unified-card .species-card-stats { display:grid; min-width:0; gap:6px; }
 .site-card .unified-card .probability {
   display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 7px;
-  min-width:0; font-size:26px; font-weight:700; line-height:1; text-align:left; font-variant-numeric:tabular-nums;
+  min-width:0; font-size:var(--fs-26); font-weight:var(--fw-bold); line-height:var(--lh-figure); text-align:left; font-variant-numeric:tabular-nums;
 }
 .unified-card .visit-caption {
-  display:block; margin:0; color:var(--muted); font-size:11px;
-  line-height:1.2; font-weight:400; text-align:left;
-  text-decoration:underline dotted #A89E90; text-underline-offset:3px;
+  display:block; margin:0; color:var(--muted); font-size:var(--fs-11);
+  line-height:var(--lh-label); font-weight:var(--fw-regular); text-align:left;
+  text-decoration:underline dotted var(--axis); text-underline-offset:3px;
 }
 .unified-card .species-main { display:grid; gap:10px; margin-top:12px; }
-.unified-card .prob-interval { min-width:0; color:var(--muted); font-size:11px; font-variant-numeric:tabular-nums; }
-.unified-card .interval-rail { position:relative; height:8px; border-radius:8px; background:#F1ECE4; }
-.unified-card .interval-band { position:absolute; height:100%; border-radius:8px; background:#6E98CF; }
+.unified-card .prob-interval { min-width:0; color:var(--subtle); font-size:var(--fs-11); font-variant-numeric:tabular-nums; }
+.unified-card .interval-rail { position:relative; height:8px; border-radius:var(--r-sm); background:var(--interval-rail); }
+.unified-card .interval-band { position:absolute; height:100%; border-radius:var(--r-sm); background:var(--interval-band); }
 .unified-card .interval-tick {
-  position:absolute; top:50%; transform:translate(-50%,-50%); width:2px; height:14px; border-radius:1px; background:#1D4E89;
+  position:absolute; top:50%; transform:translate(-50%,-50%); width:2px; height:14px; border-radius:1px; background:var(--interval-tick);
 }
-.unified-card .interval-limits { position:relative; height:14px; line-height:14px; }
+.unified-card .interval-limits { position:relative; height:14px; line-height:var(--lh-chart-label); }
 .unified-card .interval-limits span { position:absolute; top:0; transform:translateX(-50%); white-space:nowrap; }
 .unified-card .occurrence-callout {
-  margin-top:10px; padding:5px 8px; border-left:3px solid #df8a30; border-radius:0 4px 4px 0;
-  background:#fff3e4; color:#87430b; font-size:11px; line-height:1.4;
+  margin-top:10px; padding:5px 8px; border-left:3px solid var(--warn-line); border-radius:0 var(--r-sm) var(--r-sm) 0;
+  background:var(--warn-bg); color:var(--warn-ink); font-size:var(--fs-11); line-height:var(--lh-label);
 }
 .unified-card details { margin-top:10px; }
-.unified-card details > summary { list-style:none; color:#6A5F55; font-size:13px; font-weight:500; }
+.unified-card details > summary { list-style:none; color:var(--muted); font-size:var(--fs-14); font-weight:var(--fw-regular); }
 .unified-card details > summary::-webkit-details-marker { display:none; }
 .unified-card details > summary::after { content:' ›' / ''; }
 .unified-card details[open] > summary::after { content:' ⌄' / ''; }
 .unified-card.species-card-focal { border:2px solid var(--blue); padding:11px 13px; background:var(--panel); }
 @media(hover:hover) {
-  .unified-card:hover { transform:translateY(-1px); box-shadow:0 3px 10px rgba(60,40,20,.09); }
+  .unified-card:hover { transform:translateY(-1px); box-shadow:var(--shadow-card-hover); }
 }
 @media(prefers-reduced-motion:reduce) {
   .unified-card,.unified-card:hover { transition:none; transform:none; }
@@ -66,31 +66,31 @@
   position:relative; display:flex; flex-direction:column; gap:4px; min-width:0;
   padding:0; border:0; background:transparent; color:var(--muted); cursor:pointer;
 }
-.monthly-chart .month-track { display:flex; align-items:end; justify-content:center; height:var(--month-track-height); width:100%; border-bottom:1px solid #a89e90; }
-.monthly-chart .month-track span { width:46%; background:#A3B896; border-radius:99px 99px 2px 2px; }
+.monthly-chart .month-track { display:flex; align-items:end; justify-content:center; height:var(--month-track-height); width:100%; border-bottom:1px solid var(--axis); }
+.monthly-chart .month-track span { width:46%; background:var(--chart-sage); border-radius:99px 99px 2px 2px; }
 @media(hover:hover) {
-  .monthly-chart .month-bar[aria-pressed=false]:hover .month-track span { background:#8EA580; cursor:pointer; }
+  .monthly-chart .month-bar[aria-pressed=false]:hover .month-track span { background:var(--chart-sage-hover); cursor:pointer; }
 }
-.monthly-chart .month-letter { align-self:center; color:#8A7F73; font-size:9px; line-height:14px; }
+.monthly-chart .month-letter { align-self:center; color:var(--subtle); font-size:var(--fs-11); line-height:var(--lh-chart-label); }
 .monthly-chart .month-bar[aria-pressed=true] .month-track span { background:var(--blue); }
-.monthly-chart .month-bar[aria-pressed=true] .month-letter { color:var(--blue); font-weight:700; }
+.monthly-chart .month-bar[aria-pressed=true] .month-letter { color:var(--blue); font-weight:var(--fw-bold); }
 .monthly-chart .average-month-button {
-  display:block; width:36px; margin-bottom:14px; padding:3px 0; border:1px solid #a89e90;
-  border-radius:999px; background:var(--panel); color:var(--ink); font-size:11px; line-height:15px; font-weight:600;
+  display:block; width:36px; margin-bottom:14px; padding:3px 0; border:1px solid var(--axis);
+  border-radius:var(--r-pill); background:var(--panel); color:var(--ink); font-size:var(--fs-11); line-height:var(--lh-avg); font-weight:var(--fw-semibold);
 }
 .monthly-chart .average-month-button[aria-pressed=true] { background:var(--blue); color:white; border-color:var(--blue); }
 .monthly-chart .month-tip {
   display:none; position:absolute; z-index:20; bottom:100%; left:50%; transform:translateX(-50%);
-  padding:4px 7px; border-radius:4px; background:var(--ink); color:white; white-space:nowrap;
-  font-size:12px; font-weight:400; pointer-events:none;
+  padding:4px 7px; border-radius:var(--r-sm); background:var(--ink); color:white; white-space:nowrap;
+  font-size:var(--fs-12); font-weight:var(--fw-regular); pointer-events:none;
 }
 .monthly-chart .month-bar:hover .month-tip,.monthly-chart .month-bar:focus-visible .month-tip { display:block; }
 .monthly-chart .month-bar:nth-child(-n+3) .month-tip { left:0; transform:none; }
 .monthly-chart .month-bar:nth-child(n+10) .month-tip { right:0; left:auto; transform:none; }
 
 @container (max-width:205px) {
-  .unified-card .species-name { font-size:13px; }
-  .site-card .unified-card .probability { font-size:23px; }
-  .unified-card .visit-caption { font-size:10px; }
+  .unified-card .species-name { font-size:var(--fs-14); }
+  .site-card .unified-card .probability { font-size:var(--fs-22); }
+  .unified-card .visit-caption { font-size:var(--fs-11); }
   .unified-card .monthly-chart { --month-gap:3px; }
 }
