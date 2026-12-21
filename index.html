@@ -246,7 +246,7 @@
 <meta name="carto-basemap-key" content="">
 <link rel="stylesheet" href="night-mode.css?v=7c358935b861">
 <link rel="stylesheet" href="unified_cards.css?v=18cd96d914e9">
-<link rel="stylesheet" href="all-birds.css?v=093655ef7559">
+<link rel="stylesheet" href="all-birds.css?v=12ca416776f9">
 </head>
 <body>
   <main class="page">
@@ -426,7 +426,11 @@
     let selectionVersion=0;
     const detailVersions=new Map();
     function clearLoadMessage(){qs('#dataLoadMessage')?.remove()}
-    function beginSelection(){clearLoadMessage();return ++selectionVersion}
+    function beginSelection({keepReturnedHotspot=false}={}) {
+      clearLoadMessage();
+      if(!keepReturnedHotspot)state.returnedHotspot=null;
+      return ++selectionVersion;
+    }
     function selectionIsCurrent(version,view){return version===selectionVersion&&view===state}
     function showLoadMessage(text,retry=null) {
       clearLoadMessage();
@@ -552,9 +556,10 @@
       return [...new Set([...nameMatches, ...aliasMatches])].slice(0,8);
     }
     function renderSpeciesSuggestions(){const q=normalizeSpeciesSearch(els.species.value);if(document.activeElement!==els.species||!q||q===normalizeSpeciesSearch(state.species)){els.speciesSuggestions.classList.add('hidden');return}const matches=matchingSpeciesNames(speciesNames,q);if(!matches.length){els.speciesSuggestions.classList.add('hidden');return}els.speciesSuggestions.innerHTML=matches.map(s=>`<button class="suggestion" type="button" data-species="${esc(s)}">${esc(s)}</button>`).join('');els.speciesSuggestions.classList.remove('hidden');els.speciesSuggestions.querySelectorAll('[data-species]').forEach(btn=>btn.addEventListener('click',()=>selectSpecies(btn.dataset.species)))}
-    function clearHotspot() {
+    function clearHotspot({returnTo}={}) {
       beginSelection();
       exitHotspot();
+      if (returnTo) state.returnedHotspot=sites.find(site=>site.id===returnTo);
       state.siteViews = {};
       // Clearing can restore the previous region. Keep the current map view as its pins update.
       state.mapNeedsFit = false;
@@ -563,6 +568,22 @@
     function clearSpecies(){beginSelection();restoreHotspotRegion();const prior=state.speciesReturn;state.species='';if(prior){state.sort=prior.sort;state.month=prior.month;state.threshold=prior.threshold}state.speciesReturn=null;state.siteViews={};els.species.value='';els.speciesSuggestions.classList.add('hidden');state.mapNeedsFit=true;render()}
     async function selectHotspot(site,{fromMap=false,preserveMonth=false}={}){const version=beginSelection(),view=state;showLoadMessage('Loading hotspot…');try{await ensureSiteDetails(site.id)}catch(error){if(selectionIsCurrent(version,view)){syncControls();showLoadMessage('Hotspot data could not be loaded.',()=>selectHotspot(site,{fromMap}))}return false}if(!selectionIsCurrent(version,view))return false;clearLoadMessage();applyHotspotRegion(site);state.hotspot=site.name;state.selectedSite=site.id;state.mapOpen=true;state.focusSelectedHotspot=!fromMap;state.siteViews=preserveMonth&&state.siteViews[site.id]?{[site.id]:state.siteViews[site.id]}:{};state.siteDetails[site.id]=true;els.hotspot.value=site.name;els.hotspotSuggestions.classList.add('hidden');render();return true}
     async function showSingleHotspot(id){const site=sites.find(s=>s.id===id);if(!site)return false;const selected=await selectHotspot(site,{preserveMonth:document.body.dataset.mode!=='night'});if(selected)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(state.selectedSite===id)els.mapPanel.scrollIntoView({behavior:'smooth',block:'start'})}));return selected}
+    function toggleHotspotOnMap(id) {
+      if (!state.hotspot || state.selectedSite!==id) return showSingleHotspot(id);
+      clearHotspot({returnTo:id});
+      const header=els.reports.querySelector(`[data-report-id="${CSS.escape(id)}"] .day-report-header`);
+      if (!header) return;
+      header.querySelector('.report-map-marker').focus({preventScroll:true});
+      const target=els.reports.querySelector('.returned-hotspot-note') || header;
+      target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+    }
+    function hotspotReportRows(rows) {
+      const site=state.returnedHotspot;
+      if (!site) return rows;
+      if (!rows.some(row=>row.id===site.id)) return [site,...rows];
+      state.returnedHotspot=null;
+      return rows;
+    }
     async function toggleSiteDetails(id) {
       const opening = !state.siteDetails[id], view = state, version = selectionVersion;
       const detailVersion = (detailVersions.get(id) || 0) + 1;
@@ -608,8 +629,8 @@
     function viewFor(site){if(state.species){const sv=speciesView(site);return{label:sv.month?MONTH_FULL[sv.month-1]:'Average month',score:sv.month?monthScore(site,sv.month):siteScore(site),month:sv.month,speciesView:sv,checklists:site.checklists,checklistLabel:'Checklists',source:'report'}}if(state.sort==='peak'){const m=peakMonth(site);if(!m)return{label:'Average month',score:siteScore(site),month:null,checklists:site.checklists,checklistLabel:'Checklists',source:'report'};return{label:MONTH_FULL[m-1],score:monthScore(site,m),month:m,checklists:site.checklists,checklistLabel:'Checklists',source:'report'}}if(state.sort==='month'){if(!site.hasSeasonality)return{label:'Average month',score:siteScore(site),month:null,checklists:site.checklists,checklistLabel:'Checklists',source:'report'};return{label:MONTH_FULL[state.month-1],score:monthScore(site,state.month),month:state.month,checklists:site.checklists,checklistLabel:'Checklists',source:'report'}}return{label:'Average month',score:siteScore(site),month:null,checklists:site.checklists,checklistLabel:'Checklists',source:'report'}}
     function siteDisplayView(site){const local=state.siteViews[site.id];if(local?.month&&site.hasSeasonality){const m=local.month;const base=viewFor(site);return{...base,label:MONTH_FULL[m-1],score:monthScore(site,m),month:m,checklists:site.checklists,checklistLabel:'Checklists',source:'site'}}if(local?.overall){const base=viewFor(site);return{...base,label:'Average month',score:siteScore(site),month:null,checklists:site.checklists,checklistLabel:'Checklists',source:'site'}}return viewFor(site)}
     function setSiteView(id,value){if(value==='overall')resetSiteMonth(id);else setSiteMonth(id,Number(value))}
-    function setSiteMonth(id,month){beginSelection();state.siteViews[id]={month};render()}
-    function resetSiteMonth(id){beginSelection();state.siteViews[id]={overall:true};render()}
+    function setSiteMonth(id,month){beginSelection({keepReturnedHotspot:true});state.siteViews[id]={month};render()}
+    function resetSiteMonth(id){beginSelection({keepReturnedHotspot:true});state.siteViews[id]={overall:true};render()}
     function baseFilteredSites(){let arr=sites.filter(inRegion);if(state.species){arr=arr.filter(s=>speciesFor(s,state.species));if(thresholdOn())arr=arr.filter(s=>speciesView(s).qualifies);arr.sort((a,b)=>speciesView(b).prob-speciesView(a).prob||a.name.localeCompare(b.name));return arr.slice(0,30)}if(thresholdOn())arr=arr.filter(s=>scoreQualifies(viewFor(s).score));arr.sort((a,b)=>viewFor(b).score-viewFor(a).score||a.name.localeCompare(b.name));return arr}
     function filteredSites(){if(state.hotspot)return sites.filter(s=>s.id===state.selectedSite);return baseFilteredSites()}
     function hotspotMapSites(){
@@ -667,7 +688,7 @@
         els.summary.append(' · ', showAll);
       }
       renderMapStable(mapStackOrder(state.hotspot ? hotspotMapSites() : rows));
-      renderReports(rows);
+      renderReports(hotspotReportRows(rows));
       renderSpeciesSuggestions();
       renderHotspotSuggestions();
       syncHash();
@@ -761,7 +782,7 @@
     async function bootstrap(){try{sites=await fetchJson('data/summary.json');await loadAllSpeciesScores();initControls();applyHashState();await Promise.all(Object.keys(state.siteDetails).filter(id=>state.siteDetails[id]).map(id=>ensureSiteDetails(id)));if(state.hotspot&&state.selectedSite)await ensureSiteDetails(state.selectedSite);if(speciesNames.includes(state.species))await ensureSpecies(state.species);render()}catch(error){els.reports.innerHTML='<p class="empty">The report data could not be loaded. Please refresh the page.</p>';console.error(error)}}
     // Started by night-mode.js after the mode adapters are installed.
   </script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="unified_cards.js?v=306a3b432fdb"></script><script src="all-birds.js?v=98371334bd36"></script><script src="night-mode.js?v=249f8e4f1c10"></script></body>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="unified_cards.js?v=306a3b432fdb"></script><script src="all-birds.js?v=89cecc733e63"></script><script src="night-mode.js?v=b9500d1ca8a9"></script></body>
 </html>
 
 

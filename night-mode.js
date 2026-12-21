@@ -255,7 +255,7 @@
   selectSpecies=async function(name){
     if(!active())return tracked(original.selectSpecies,[name]);
     if(!night.data.species.includes(name))return;
-    exitHotspot();state.species=name;state.mapNeedsFit=true;
+    exitHotspot();state.returnedHotspot=null;state.species=name;state.mapNeedsFit=true;
     if(!night.preset.has(name))sites.filter(s=>s.species.some(p=>p.name===name)).forEach(s=>state.otherOpen[s.id]=true);
     els.species.value=name;els.speciesSuggestions.classList.add('hidden');render();
   };
@@ -330,7 +330,7 @@
     syncControls();const rows=filteredSites();
     els.summary.textContent=hotspotResultSummary(rows.length);
     ordering.textContent=state.species&&rows.length?`Ordered by number of night checklists reporting ${state.species}`:'';
-    els.reports.innerHTML=rows.map(siteHtml).join('');
+    els.reports.innerHTML=hotspotReportRows(rows).map(siteHtml).join('');
     syncReportHeadings();
     renderMap(state.hotspot?hotspotMapSites():rows);renderSpeciesSuggestions();renderHotspotSuggestions();writeNightHash();
   };

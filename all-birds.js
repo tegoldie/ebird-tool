@@ -52,7 +52,8 @@ function reportWarnings(labels) {
 function reportIdentity(site,{sticky=false,monthControl='',score}={}) {
   const name = esc(hotspotIdentity(site).name);
   const band = score === undefined ? tierColors.length - 1 : tierIndex(score, scoreBands());
-  const marker = `<button class="report-map-marker" type="button" aria-label="Show ${name} on map" style="--marker-fill:${tierColors[band]};--pin-color:${band === 1 || band === 2 ? '#FFFFFF' : '#231E1A'}" onclick="showSingleHotspot('${site.id}')">${controlIcon('pin')}</button>`;
+  const mapAction = state.hotspot && state.selectedSite === site.id ? `Return to ${name} in the hotspot list` : `Show ${name} on map`;
+  const marker = `<button class="report-map-marker" type="button" aria-label="${mapAction}" style="--marker-fill:${tierColors[band]};--pin-color:${band === 1 || band === 2 ? '#FFFFFF' : '#231E1A'}" onclick="toggleHotspotOnMap('${site.id}')">${controlIcon('pin')}</button>`;
   const title = sticky ? `<button type="button" data-sticky-name aria-expanded="false" title="${name}">${name}</button>` : name;
   const open = !!state.siteDetails[site.id];
   const chevron = sticky ? '' : `<button class="report-collapse-arrow" type="button" aria-expanded="${open}" aria-label="${open ? 'Collapse' : 'Expand'} ${name}" onclick="toggleSiteDetails('${site.id}')"><svg class="report-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
@@ -376,6 +377,7 @@ async function loadAllSpeciesScores() {
     const drafts = {species:els.species.value,hotspot:els.hotspot.value};
     // A scoring change must not cancel a pending species/hotspot selection.
     supportingSelections.clear();
+    state.returnedHotspot = null;
     state.birdMode = choice;
     if (thresholdOn()) state.threshold = isAllBirds() ? '25' : '3.5';
     // Keep the user's map viewport; markers and scores still refresh.
@@ -561,6 +563,12 @@ async function loadAllSpeciesScores() {
       summary.parentElement.style.setProperty('--sticky-height', `${summary.offsetHeight}px`);
       stickyObserver.observe(summary);
     });
+    if (state.returnedHotspot) {
+      const note=document.createElement('p');
+      note.className='summary-line returned-hotspot-note';
+      note.textContent='The hotspot below is outside the current results.';
+      els.reports.prepend(note);
+    }
     renderActiveFilters();
     watchReportHeaders();
   };
