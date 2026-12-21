@@ -144,6 +144,7 @@
     modePanel.setAttribute('aria-busy',String(busy));
     const description=modePanel.querySelector('.bird-mode-description');
     for(const panel of description.querySelectorAll('[data-mode-copy]'))panel.hidden=panel.dataset.modeCopy!==selected;
+    description.querySelector('[data-all-birds-ordering]').hidden=Boolean(state.species);
     bestMonthNote.hidden=active()||state.sort!=='peak';
     bestMonthNote.textContent=state.species
       ? 'Hotspots are shown in their best month for the selected species. '

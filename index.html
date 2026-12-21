@@ -255,7 +255,7 @@
     <section id="reports"></section>
     </div>
   <template id="mode-copy-all">
-    <p>All Birds Mode orders hotspots by the number of species you can expect to find on one visit. Click a hotspot to see which species you could find there. Based on eBird data.</p>
+    <p><span data-all-birds-ordering>All Birds Mode orders hotspots by the number of species you can expect to find on one visit. </span>Based on eBird data.</p>
   </template>
   <template id="mode-copy-rare">
     <p>Rare Birds Mode screens out common species and focuses on the birds that make each hotspot worth the trip. The rarer the species, the <button type="button" class="text-button" data-show-rarity aria-haspopup="dialog">more it counts</button>. Based on eBird data.</p>
@@ -714,7 +714,7 @@
     async function bootstrap(){try{sites=await fetchJson('data/summary.json');await Promise.all([loadAllSpeciesScores(),loadHotspotPreviews()]);initControls();applyHashState();await Promise.all(Object.keys(state.siteDetails).filter(id=>state.siteDetails[id]).map(id=>ensureSiteDetails(id)));if(state.hotspot&&state.selectedSite)await ensureSiteDetails(state.selectedSite);if(speciesNames.includes(state.species))await ensureSpecies(state.species);render()}catch(error){els.reports.innerHTML='<p class="empty">The report data could not be loaded. Please refresh the page.</p>';console.error(error)}}
     // Started by night-mode.js after the mode adapters are installed.
   </script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="unified_cards.js?v=b95bbbf5579f"></script><script src="all-birds.js?v=29a9fcb0565a"></script><script src="night-mode.js?v=df6b4abbec34"></script></body>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="unified_cards.js?v=b95bbbf5579f"></script><script src="all-birds.js?v=29a9fcb0565a"></script><script src="night-mode.js?v=ede93adb96ab"></script></body>
 </html>
 
 
