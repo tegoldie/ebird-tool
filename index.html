@@ -225,7 +225,7 @@
     .expand-icon::before,.expand-icon::after{content:"";position:absolute;background:currentColor}
     .expand-icon::before{width:6px;height:1.5px;right:-2px;top:1px}
     .expand-icon::after{width:1.5px;height:6px;right:1px;top:-2px}
-    .technical-overlay{position:fixed;inset:0;z-index:1000;overflow:auto;background:var(--bg)}
+    .technical-overlay{position:fixed;inset:0;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:auto;background:var(--bg);color:var(--ink)}
     .technical-overlay-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:0 auto}
     .technical-overlay-content{width:min(1180px,100%);margin:0 auto;padding:0 18px 24px}
     .technical-info-card{margin-top:0;padding:14px 16px 32px}
@@ -261,7 +261,7 @@
     </div>
 
 <div class="hidden" id="technicalInfoCard" aria-hidden="true"></div>
-<section class="technical-overlay hidden" id="technicalDetailsOverlay" role="dialog" aria-modal="true" aria-labelledby="technicalDetailsTitle">
+<dialog class="technical-overlay" id="technicalDetailsOverlay" aria-labelledby="technicalDetailsTitle">
   <header class="technical-overlay-head">
     <h1 class="report-title"><span class="finder-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Sydney Bird Finder</span></h1>
     <button class="ghost-btn" id="technicalInfoClose" type="button">Close</button>
@@ -278,7 +278,7 @@
       </div>
     </section>
   </div>
-</section>
+</dialog>
     <dialog id="dayUncertainty" aria-labelledby="dayUncertaintyTitle">
       <form method="dialog"><button type="submit" class="text-button">Close</button></form>
       <h2 id="dayUncertaintyTitle">Chance on a Visit</h2>
@@ -380,7 +380,7 @@
     function regionOptions(){return [['',''],['sydney-core','Sydney and surrounds'],['sydney-and-surrounds','All regions'],['choose-region','Choose region']]}
     function regionDisplayName(region){return region==='Lithgow and Capertee Valley'?'Capertee Valley':region}
     function individualRegionOptions(){return subregions.map(r=>[slug(r),regionDisplayName(r)])}
-    let technicalInfoTrigger;
+    let technicalInfoReturn;
     function syncTechnicalHeaderSpacing() {
       const topbar=qs('.explanation-topbar');
       const header=els.technicalInfo.querySelector('.technical-overlay-head');
@@ -388,20 +388,29 @@
       header.style.setProperty('--technical-title-width',topbar.querySelector('.report-title').getBoundingClientRect().width+'px');
     }
     function setTechnicalInfoOpen(open, {trigger=els.technicalInfoBtn, section}={}) {
+      const overlay=els.technicalInfo;
+      if (open===overlay.open) return;
       state.technicalInfoOpen=open;
       els.technicalInfoBtn.setAttribute('aria-expanded',String(open));
-      if (open) {
-        technicalInfoTrigger=trigger;
-        syncTechnicalHeaderSpacing();
-      }
-      els.technicalInfo.classList.toggle('hidden',!open);
-      document.body.style.overflow=open?'hidden':'';
       if (!open) {
-        (technicalInfoTrigger?.isConnected ? technicalInfoTrigger : els.technicalInfoBtn).focus({preventScroll:true});
-        technicalInfoTrigger=null;
+        const previous=technicalInfoReturn;
+        technicalInfoReturn=null;
+        overlay.close();
+        document.body.style.overflow=previous.overflow;
+        (previous.trigger.isConnected ? previous.trigger : els.technicalInfoBtn).focus({preventScroll:true});
+        window.scrollTo({left:previous.x,top:previous.y,behavior:'instant'});
+        if (previous.dialog?.open) previous.dialog.scrollTop=previous.dialogScroll;
         return;
       }
-      els.technicalInfo.scrollTop=0;
+      const dialog=trigger.closest('dialog');
+      technicalInfoReturn={
+        trigger, dialog, dialogScroll:dialog?.scrollTop,
+        x:window.scrollX, y:window.scrollY, overflow:document.body.style.overflow
+      };
+      syncTechnicalHeaderSpacing();
+      document.body.style.overflow='hidden';
+      overlay.showModal();
+      overlay.scrollTop=0;
       if (section) {
         section.open=true;
         section.scrollIntoView({block:'nearest'});
@@ -414,12 +423,10 @@
       const link=event.target.closest('[data-technical-link]');
       if (!link || event.defaultPrevented) return;
       event.preventDefault();
-      const dialog=link.closest('dialog');
-      dialog?.close();
       const section=els.technicalInfo.querySelector('details'+link.hash);
-      setTechnicalInfoOpen(true,{trigger:dialog ? document.activeElement : link,section});
+      setTechnicalInfoOpen(true,{trigger:link,section});
     }
-    function initControls(){els.region.innerHTML=regionOptions().map(([v,l])=>`<option value="${v}">${l}</option>`).join('');els.regionChoice.innerHTML=individualRegionOptions().map(([v,l])=>`<option value="${v}">${l}</option>`).join('');els.sort.innerHTML=[['',''],['overall','Average month'],['peak','Best month'],['month','Choose month']].map(([v,l])=>`<option value="${v}">${l}</option>`).join('');els.month.innerHTML=MONTH_FULL.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');[els.region,els.regionChoice,els.threshold,els.sort,els.month].forEach(el=>el.addEventListener('change',readAndRender));els.species.addEventListener('input',renderSpeciesSuggestions);els.species.addEventListener('focus',renderSpeciesSuggestions);els.hotspot.addEventListener('input',renderHotspotSuggestions);els.hotspot.addEventListener('focus',renderHotspotSuggestions);document.addEventListener('click',e=>{if(!els.species.closest('.choose-control').contains(e.target))els.speciesSuggestions.classList.add('hidden');if(!els.hotspot.closest('.choose-control').contains(e.target))els.hotspotSuggestions.classList.add('hidden')});document.addEventListener('click',followTechnicalInfoLink);window.addEventListener('resize',()=>{if(state.technicalInfoOpen)syncTechnicalHeaderSpacing()});els.technicalInfoBtn.addEventListener('click',()=>setTechnicalInfoOpen(true));els.technicalInfoClose.addEventListener('click',()=>setTechnicalInfoOpen(false));document.addEventListener('keydown',event=>{if(event.key==='Escape'&&state.technicalInfoOpen)setTechnicalInfoOpen(false)});els.clearHotspot.addEventListener('click',()=>{clearHotspot();els.hotspot.focus({preventScroll:true})});els.clearSpecies.addEventListener('click',()=>{clearSpecies();els.species.focus({preventScroll:true})})}
+    function initControls(){els.region.innerHTML=regionOptions().map(([v,l])=>`<option value="${v}">${l}</option>`).join('');els.regionChoice.innerHTML=individualRegionOptions().map(([v,l])=>`<option value="${v}">${l}</option>`).join('');els.sort.innerHTML=[['',''],['overall','Average month'],['peak','Best month'],['month','Choose month']].map(([v,l])=>`<option value="${v}">${l}</option>`).join('');els.month.innerHTML=MONTH_FULL.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');[els.region,els.regionChoice,els.threshold,els.sort,els.month].forEach(el=>el.addEventListener('change',readAndRender));els.species.addEventListener('input',renderSpeciesSuggestions);els.species.addEventListener('focus',renderSpeciesSuggestions);els.hotspot.addEventListener('input',renderHotspotSuggestions);els.hotspot.addEventListener('focus',renderHotspotSuggestions);document.addEventListener('click',e=>{if(!els.species.closest('.choose-control').contains(e.target))els.speciesSuggestions.classList.add('hidden');if(!els.hotspot.closest('.choose-control').contains(e.target))els.hotspotSuggestions.classList.add('hidden')});document.addEventListener('click',followTechnicalInfoLink);window.addEventListener('resize',()=>{if(state.technicalInfoOpen)syncTechnicalHeaderSpacing()});els.technicalInfoBtn.addEventListener('click',()=>setTechnicalInfoOpen(true));els.technicalInfoClose.addEventListener('click',()=>setTechnicalInfoOpen(false));els.technicalInfo.addEventListener('cancel',event=>{event.preventDefault();setTechnicalInfoOpen(false)});els.clearHotspot.addEventListener('click',()=>{clearHotspot();els.hotspot.focus({preventScroll:true})});els.clearSpecies.addEventListener('click',()=>{clearSpecies();els.species.focus({preventScroll:true})})}
     function applyHashState(){const p=new URLSearchParams(location.hash.slice(1));const oldSub=p.get('sub');const aliases={'act':'canberra-region','capital-region':'canberra-region','central-west':'lithgow-and-capertee-valley','hunter-valley-exc-newcastle':'lower-hunter','newcastle-and-lake-macquarie':'lower-hunter'};if(aliases[oldSub])p.set('sub',aliases[oldSub]);if(oldSub==='southern-highlands-and-shoalhaven'){p.set('r','sydney-and-surrounds');p.delete('sub')}const ids=new Set(sites.map(s=>s.id));const regionsAllowed=new Set(['sydney-core','sydney-and-surrounds','choose-region']);const sortsAllowed=new Set(['overall','peak','month','species']);if(regionsAllowed.has(p.get('r')))state.region=p.get('r');if(p.get('sub')&&subregions.some(x=>slug(x)===p.get('sub')))state.regionChoice=p.get('sub');if(['off','3.5','20','25'].includes(p.get('t')))state.threshold=p.get('t');if(sortsAllowed.has(p.get('sort')))state.sort=p.get('sort');const month=Number(p.get('m'));if(Number.isInteger(month)&&month>=1&&month<=12)state.month=month;state.excludeNoMonthly=p.get('nom')!=='0';if(p.get('sp')&&speciesNames.includes(p.get('sp')))state.species=p.get('sp');state.siteDetails={};state.siteViews={};const open=(p.get('open')||'').split(',').filter(id=>ids.has(id));open.slice(0,10).forEach(id=>state.siteDetails[id]=true);const views=(p.get('views')||'').split(',').filter(Boolean);views.slice(0,10).forEach(pair=>{const[id,value,...extra]=pair.split(':');if(!ids.has(id)||extra.length||value===undefined||!value.trim())return;const month=Number(value);if(month===0)state.siteViews[id]={overall:true};else if(Number.isInteger(month)&&month>=1&&month<=12)state.siteViews[id]={month}});const hotspot=sites.find(s=>s.id===p.get('h'));if(hotspot){state.hotspot=hotspot.name;state.selectedSite=hotspot.id;state.siteDetails[hotspot.id]=true;applyHotspotRegion(hotspot)}state.hashReady=true}
     function syncHash(){if(!state.hashReady)return;const p=new URLSearchParams();const region=state.hotspotRegionReturn||state;p.set('r',region.region);if(region.region==='choose-region')p.set('sub',region.regionChoice);p.set('t',state.threshold);p.set('sort',state.sort);if(state.sort==='month')p.set('m',String(state.month));if(state.species)p.set('sp',state.species);if(state.hotspot){const site=sites.find(s=>s.id===state.selectedSite);if(site)p.set('h',site.id)}const open=Object.keys(state.siteDetails).filter(id=>state.siteDetails[id]).slice(0,10);if(open.length)p.set('open',open.join(','));const views=Object.entries(state.siteViews).slice(0,10).map(([id,v])=>`${id}:${v.month||0}`);if(views.length)p.set('views',views.join(','));history.replaceState(null,'',`${location.pathname}${location.search}#${p.toString()}`)}
     const onlineData={speciesLoaded:new Set()};
@@ -500,7 +507,7 @@
       state.threshold = els.threshold.checked && !state.species ? (isAllBirds() ? '25' : '3.5') : 'off';
       render();
     }
-    function syncControls(){const hotspot=!!state.hotspot;els.region.disabled=false;els.regionChoice.disabled=false;els.threshold.disabled=false;els.sort.disabled=false;els.species.disabled=false;els.region.value=state.region;els.regionChoice.value=state.regionChoice;els.threshold.checked=thresholdOn();els.sort.value=state.sort;els.month.value=state.month;els.species.value=state.species;els.hotspot.value=state.hotspot;els.regionChoiceControl.classList.toggle('hidden',state.region!=='choose-region');els.monthControl.classList.toggle('hidden',state.sort!=='month');els.clearHotspot.classList.toggle('hidden',!hotspot);els.clearSpecies.classList.toggle('hidden',!state.species);els.technicalInfoCard.classList.toggle('open',state.technicalInfoOpen);els.technicalInfo.classList.toggle('hidden',!state.technicalInfoOpen);els.technicalInfoBtn.setAttribute('aria-expanded',String(state.technicalInfoOpen));els.mapPanel.classList.toggle('open',state.mapOpen);els.mapBody.classList.toggle('hidden',!state.mapOpen)}
+    function syncControls(){const hotspot=!!state.hotspot;els.region.disabled=false;els.regionChoice.disabled=false;els.threshold.disabled=false;els.sort.disabled=false;els.species.disabled=false;els.region.value=state.region;els.regionChoice.value=state.regionChoice;els.threshold.checked=thresholdOn();els.sort.value=state.sort;els.month.value=state.month;els.species.value=state.species;els.hotspot.value=state.hotspot;els.regionChoiceControl.classList.toggle('hidden',state.region!=='choose-region');els.monthControl.classList.toggle('hidden',state.sort!=='month');els.clearHotspot.classList.toggle('hidden',!hotspot);els.clearSpecies.classList.toggle('hidden',!state.species);els.technicalInfoCard.classList.toggle('open',state.technicalInfoOpen);els.technicalInfoBtn.setAttribute('aria-expanded',String(state.technicalInfoOpen));els.mapPanel.classList.toggle('open',state.mapOpen);els.mapBody.classList.toggle('hidden',!state.mapOpen)}
     async function selectSpecies(name){if(!speciesNames.includes(name))return false;const version=beginSelection(),view=state;showLoadMessage('Loading species…');try{await ensureSpecies(name)}catch(error){if(selectionIsCurrent(version,view)){syncControls();showLoadMessage('Species data could not be loaded.',()=>selectSpecies(name))}return false}if(!selectionIsCurrent(version,view))return false;clearLoadMessage();if(state.hotspot)exitHotspot();if(!state.species){state.speciesReturn={sort:state.sort,month:state.month,threshold:state.threshold};state.threshold='off'}state.species=name;state.sort='peak';state.siteViews={};state.mapNeedsFit=true;els.species.value=name;els.speciesSuggestions.classList.add('hidden');render();return true}
     const speciesAliases={
       "Black-backed Bittern":["Little Bittern"],
