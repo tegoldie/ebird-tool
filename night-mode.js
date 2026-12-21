@@ -284,7 +284,7 @@
       : `<strong>${number(count)}</strong> nocturnal species recorded`;
     const warnings = reportWarnings(hotspotIdentity(site).warnings);
     const details = open ? reportLocationDetails(site,site.lists,`total night checklist${site.lists===1?'':'s'}`,{countFirst:true}) : '';
-    const header = `<header class="day-report-header"><button class="header-toggle-hit" type="button" aria-expanded="${open}" aria-label="${open?'Collapse':'Expand'} ${name}" onclick="toggleSiteDetails('${site.id}')"></button>${reportIdentity(site,{includeWarnings:false})}<div class="day-header-context"><div class="report-score-line">${score}</div>${warnings ? `<div class="day-header-warnings">${warnings}</div>` : ''}${details}</div></header>`;
+    const header = `<header class="day-report-header"><button class="header-toggle-hit" type="button" aria-expanded="${open}" aria-label="${open?'Collapse':'Expand'} ${name}" onclick="toggleSiteDetails('${site.id}')"></button>${reportIdentity(site)}<div class="day-header-context"><div class="report-score-line">${score}</div>${warnings ? `<div class="day-header-warnings">${warnings}</div>` : ''}${details}</div></header>`;
     if(!open)return `<article class="site-card day-report night-report" data-report-id="${site.id}">${header}</article>`;
     const main=site.species.filter(p=>night.preset.has(p.name)), other=site.species.filter(p=>!night.preset.has(p.name));
     const otherExpanded=state.otherOpen[site.id]??other.some(p=>p.name===state.species);

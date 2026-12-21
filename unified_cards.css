@@ -19,8 +19,11 @@
 }
 .unified-card .species-main { display:grid; gap:10px; margin-top:12px; }
 .unified-card .prob-interval { min-width:0; color:var(--muted); font-size:11px; font-variant-numeric:tabular-nums; }
-.unified-card .interval-rail { position:relative; height:8px; border-radius:8px; background:#EFE8DC; }
-.unified-card .interval-band { position:absolute; height:100%; border-radius:8px; background:#9DBBE0; }
+.unified-card .interval-rail { position:relative; height:8px; border-radius:8px; background:#F1ECE4; }
+.unified-card .interval-band { position:absolute; height:100%; border-radius:8px; background:#6E98CF; }
+.unified-card .interval-tick {
+  position:absolute; top:50%; transform:translate(-50%,-50%); width:2px; height:14px; border-radius:1px; background:#1D4E89;
+}
 .unified-card .interval-limits { position:relative; height:14px; line-height:14px; }
 .unified-card .interval-limits span { position:absolute; top:0; transform:translateX(-50%); white-space:nowrap; }
 .unified-card .occurrence-callout {
@@ -33,16 +36,6 @@
 .unified-card details > summary::after { content:' ›' / ''; }
 .unified-card details[open] > summary::after { content:' ⌄' / ''; }
 .unified-card.species-card-focal { border:2px solid var(--blue); padding:11px 13px; background:var(--panel); }
-.unified-card.species-card-below-threshold { border-color:#CCD6C6; }
-.species-card-below-threshold .species-top {
-  position:relative; isolation:isolate;
-}
-.species-card-below-threshold .species-top::before {
-  content:""; position:absolute; z-index:-1; pointer-events:none;
-  inset:calc(-1 * var(--card-padding-block)) calc(-1 * var(--card-padding-inline)) -10px;
-  border-radius:11px 11px 0 0; border-bottom:1px solid #CCD6C6; background:#DFE8D9;
-}
-.unified-card.species-card-below-threshold .species-main { margin-top:20px; }
 @media(hover:hover) {
   .unified-card:hover { transform:translateY(-1px); box-shadow:0 3px 10px rgba(60,40,20,.09); }
 }
@@ -69,7 +62,10 @@
   padding:0; border:0; background:transparent; color:var(--muted); cursor:pointer;
 }
 .monthly-chart .month-track { display:flex; align-items:end; height:var(--month-track-height); width:100%; border-bottom:1px solid #a89e90; }
-.monthly-chart .month-track span { width:100%; background:#E4DBCC; border-radius:3px 3px 0 0; }
+.monthly-chart .month-track span { width:100%; background:#A3B896; border-radius:3px 3px 0 0; }
+@media(hover:hover) {
+  .monthly-chart .month-bar[aria-pressed=false]:hover .month-track span { background:#8EA580; cursor:pointer; }
+}
 .monthly-chart .month-letter { align-self:center; color:#8A7F73; font-size:9px; line-height:14px; }
 .monthly-chart .month-bar[aria-pressed=true] .month-track span { background:var(--blue); }
 .monthly-chart .month-bar[aria-pressed=true] .month-letter { color:var(--blue); font-weight:700; }

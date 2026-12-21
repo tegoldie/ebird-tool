@@ -3,7 +3,8 @@ function probabilityInterval(sp,month,prob){
   const bounds=month?sp.monthlyIntervals?.[month-1]:sp.interval;
   if(!Array.isArray(bounds)||bounds.length!==2||!bounds.every(Number.isFinite))return '';
   const [lo,hi]=bounds;const label=`Chance on a visit ${fmtPct(prob)}. 80% interval: ${fmtPct(lo)} to ${fmtPct(hi)}.`;
-  return `<div class="prob-interval" role="img" aria-label="${esc(label)}" title="${esc(label)}"><div class="interval-rail"><span class="interval-band" style="left:${lo*100}%;width:${(hi-lo)*100}%"></span></div><div class="interval-limits" data-low="${lo}" data-high="${hi}"><span>${fmtPct(lo)}</span><span>${fmtPct(hi)}</span></div></div>`;
+  const chance = Math.min(1, Math.max(0, prob));
+  return `<div class="prob-interval" role="img" aria-label="${esc(label)}" title="${esc(label)}"><div class="interval-rail"><span class="interval-band" style="left:${lo*100}%;width:${(hi-lo)*100}%"></span><span class="interval-tick" style="left:${chance*100}%"></span></div><div class="interval-limits" data-low="${lo}" data-high="${hi}"><span>${fmtPct(lo)}</span><span>${fmtPct(hi)}</span></div></div>`;
 }
 function layoutIntervalLabels(card){
   const row=card.querySelector('.interval-limits');if(!row||!row.clientWidth)return;

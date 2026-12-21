@@ -245,9 +245,9 @@
 <link rel="preload" href="fonts/figtree-variable.ttf?v=579e2ab5f30b" as="font" type="font/ttf" crossorigin>
 <!-- Optional CARTO basemap key restricted to the deployed report origin. -->
 <meta name="carto-basemap-key" content="">
-<link rel="stylesheet" href="night-mode.css?v=7827e273f31e">
-<link rel="stylesheet" href="unified_cards.css?v=0c7f9e7472c4">
-<link rel="stylesheet" href="all-birds.css?v=32c02b559726">
+<link rel="stylesheet" href="night-mode.css?v=7c358935b861">
+<link rel="stylesheet" href="unified_cards.css?v=9f091e1350bd">
+<link rel="stylesheet" href="all-birds.css?v=a3db5aafbb51">
 </head>
 <body>
   <main class="page">
@@ -332,7 +332,7 @@
           <div><strong>Rarity weight</strong><span>How rare is the species generally?</span></div>
         </div>
         <p><strong>Which species are shown:</strong> A species is shown at a hotspot if it has more than 0.1 rarity points there in at least one month. For the rarest species, a chance just over 10% can be enough. The more common a species is, the higher its chance at the hotspot needs to be, and the most common species never qualify.</p>
-        <p><strong>How species are ordered:</strong> Species are ordered by their rarity points in an average month. A species' rarity points may rise and fall through the year, for example if it migrates. In months when a species drops below 0.1 rarity points, it is shown with a sage header.</p>
+        <p><strong>How species are ordered:</strong> Species are ordered by their rarity points in an average month. A species' rarity points may rise and fall through the year, for example if it migrates.</p>
         <p><strong>How hotspots are ordered:</strong> Hotspots are ordered by their total rarity points: the sum of the rarity points of all species recorded there. Total rarity points is the same as:</p>
         <blockquote>If I took 20 checklists from eBird at random and then visited the hotspot, how many species would I expect to see that weren't on any of the checklists?</blockquote>
         <p><strong>Excellent</strong> 5 or more total rarity points · <strong>Good</strong> 3.5 to 5 · <strong>Fair</strong> 2 to 3.5 · <strong>Quiet</strong> under 2</p>
@@ -758,7 +758,7 @@
     async function bootstrap(){try{sites=await fetchJson('data/summary.json');await loadAllSpeciesScores();initControls();applyHashState();await Promise.all(Object.keys(state.siteDetails).filter(id=>state.siteDetails[id]).map(id=>ensureSiteDetails(id)));if(state.hotspot&&state.selectedSite)await ensureSiteDetails(state.selectedSite);if(speciesNames.includes(state.species))await ensureSpecies(state.species);render()}catch(error){els.reports.innerHTML='<p class="empty">The report data could not be loaded. Please refresh the page.</p>';console.error(error)}}
     // Started by night-mode.js after the mode adapters are installed.
   </script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="unified_cards.js?v=05e4e1f63aa1"></script><script src="all-birds.js?v=be26d4633ba9"></script><script src="night-mode.js?v=d2685de9ea0a"></script></body>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="unified_cards.js?v=df8d7c11b654"></script><script src="all-birds.js?v=59cbb3d78e71"></script><script src="night-mode.js?v=249f8e4f1c10"></script></body>
 </html>
 
 
