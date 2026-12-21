@@ -3,7 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="robots" content="noindex,nofollow,noarchive"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <title>Sydney Bird Finder</title>
+  <title>Whipbird</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="images/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
   <style>
     :root{--bg:#f6f7f8;--panel:#fff;--ink:#172026;--muted:#64717a;--line:#d9e0e5;--soft-line:#edf1f4;--blue:#1f6feb;--blue-soft:#dceafe;--orange-soft:#fff1cc;--green:#237a4b;--amber:#d97706;--amber-soft:#fff8dc;--bar:#2474a6;--bar-soft:#dbeaf2;--shadow:0 8px 24px rgba(23,32,38,.08)}
     html{scrollbar-gutter:stable}
@@ -211,20 +214,6 @@
     }
     .site-card .metric-stack>.metric>strong{width:100%;text-align:right;justify-self:end}
 
-    .topbar.explanation-topbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:13px 16px}
-    .explanation-topbar .report-title{margin:0}
-    .report-caption{grid-column:1/-1;margin:0;color:var(--muted);font-size:.94rem;line-height:1.45}
-    .topbar-actions{grid-row:1;grid-column:2;display:flex;max-width:100%;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:2px 14px}
-    .feedback-link,.technical-details-link,.night-mode-link{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--muted);font-size:.82rem;font-weight:600;padding:2px 0;text-decoration:none;cursor:pointer}
-    .topbar-action-text{text-decoration:underline;text-underline-offset:3px}
-    .feedback-link:hover,.technical-details-link:hover,.night-mode-link:hover{color:var(--ink)}
-    .night-mode-link{white-space:nowrap}
-    .night-mode-link[aria-disabled="true"]{cursor:wait}
-    .night-mode-link-icon{font:17px/1 "Segoe UI Symbol",sans-serif}
-    .expand-icon{position:relative;display:inline-block;width:13px;height:13px;border:1.5px solid currentColor;border-radius:2px}
-    .expand-icon::before,.expand-icon::after{content:"";position:absolute;background:currentColor}
-    .expand-icon::before{width:6px;height:1.5px;right:-2px;top:1px}
-    .expand-icon::after{width:1.5px;height:6px;right:1px;top:-2px}
     .technical-overlay{position:fixed;inset:0;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:auto;background:var(--bg);color:var(--ink)}
     .technical-overlay-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:0 auto}
     .technical-overlay-content{width:min(1180px,100%);margin:0 auto;padding:0 18px 24px}
@@ -239,31 +228,43 @@
     .technical-section[open]>summary{border-bottom:0}
     .technical-section[open]>summary::after{content:"−"}
     .technical-section-body{padding:0 2px 16px;max-width:940px}
-    @media(max-width:560px){.topbar.explanation-topbar{grid-template-columns:minmax(0,1fr);row-gap:9px}.topbar-actions{grid-row:auto;grid-column:1;justify-content:flex-start}.technical-overlay-content{padding:0 12px 12px}.technical-info-card{padding:14px 16px 26px}.technical-subhead{margin-bottom:18px}}
+    @media(max-width:560px){.technical-overlay-content{padding:0 12px 12px}.technical-info-card{padding:14px 16px 26px}.technical-subhead{margin-bottom:18px}}
   </style>
 <link rel="preload" href="fonts/figtree-variable.ttf?v=579e2ab5f30b" as="font" type="font/ttf" crossorigin>
 <!-- Optional CARTO basemap key restricted to the deployed report origin. -->
 <meta name="carto-basemap-key" content="">
-<link rel="stylesheet" href="night-mode.css?v=7c358935b861">
-<link rel="stylesheet" href="unified_cards.css?v=18cd96d914e9">
-<link rel="stylesheet" href="all-birds.css?v=12ca416776f9">
+<link rel="stylesheet" href="night-mode.css?v=6103ba8fa3a6">
+<link rel="stylesheet" href="unified_cards.css?v=1979fcca88b5">
+<link rel="stylesheet" href="all-birds.css?v=c60c6ba923b2">
 </head>
 <body>
   <main class="page">
     <div class="topbar explanation-topbar">
-      <h1 class="report-title"><span class="finder-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Sydney Bird Finder</span></h1>
-      <nav class="topbar-actions" aria-label="Report links">
-        <a class="feedback-link" href="https://docs.google.com/forms/d/e/1FAIpQLSeRLAeCvHaaiGpyVHprZHN-jNAhXIX4F59FEp7RlEN5Jcez5A/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer"><span class="topbar-action-text">Send feedback</span><span aria-hidden="true">↗</span></a>
-        <button class="technical-details-link" id="technicalInfoBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="technicalDetailsOverlay"><span class="topbar-action-text">Technical details</span><span class="expand-icon" aria-hidden="true"></span></button>
-        <a class="night-mode-link" id="nightModeLink" href="#mode=night"><span class="night-mode-link-text topbar-action-text">Night mode</span><span class="night-mode-link-icon" aria-hidden="true">☾</span></a>
-      </nav>
-      <p class="report-caption">Find the best places to go birding around Sydney. Open a hotspot to see which birds you might find there and when to go, or search for a species to see where it turns up most. Based on eBird data with adjustments to improve accuracy.</p>
+      <h1 class="report-title"><svg class="brand-crest" viewBox="-1 -1 51 51" aria-hidden="true" focusable="false">
+        <circle cx="11.5" cy="37" r="10.5" fill="#E9B83A"/>
+        <circle cx="39.5" cy="36" r="8" fill="#B4513A"/>
+        <circle cx="36.5" cy="7" r="6" fill="#3B1F33"/>
+      </svg><span>Whipbird</span></h1>
+      <div class="title-menu" id="titleMenu">
+        <button class="title-menu-button" id="titleMenuButton" type="button" aria-label="Menu" aria-expanded="false" aria-controls="titleMenuOptions">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <nav class="site-popup title-menu-options" id="titleMenuOptions" aria-label="Report links" hidden>
+          <a id="nightModeLink" href="#mode=night">Night mode</a>
+          <button id="technicalInfoBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="technicalDetailsOverlay">Technical details</button>
+          <a class="feedback-link" href="https://docs.google.com/forms/d/e/1FAIpQLSeRLAeCvHaaiGpyVHprZHN-jNAhXIX4F59FEp7RlEN5Jcez5A/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer">Send feedback</a>
+        </nav>
+      </div>
     </div>
 
 <div class="hidden" id="technicalInfoCard" aria-hidden="true"></div>
 <dialog class="technical-overlay" id="technicalDetailsOverlay" aria-labelledby="technicalDetailsTitle">
   <header class="technical-overlay-head">
-    <h1 class="report-title"><span class="finder-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Sydney Bird Finder</span></h1>
+    <h1 class="report-title"><svg class="brand-crest" viewBox="-1 -1 51 51" aria-hidden="true" focusable="false">
+        <circle cx="11.5" cy="37" r="10.5" fill="#E9B83A"/>
+        <circle cx="39.5" cy="36" r="8" fill="#B4513A"/>
+        <circle cx="36.5" cy="7" r="6" fill="#3B1F33"/>
+      </svg><span>Whipbird</span></h1>
     <button class="ghost-btn" id="technicalInfoClose" type="button">Close</button>
   </header>
   <div class="technical-overlay-content">
@@ -315,14 +316,19 @@
         <p><strong>Excellent</strong> 5 or more · <strong>Good</strong> 3.5 to under 5 · <strong>Fair</strong> 2 to under 3.5 · <strong>Quiet</strong> under 2</p>
       </div>
     </dialog>
+    <p class="report-sentence">Find the best places to see <span id="reportModePicker"></span> <span id="reportRegionPreposition">in</span> <span id="reportRegionPicker"></span><span id="reportMonthPhrase"> in <span id="reportMonthPicker"></span></span></p>
+    <div hidden>
+      <select id="sortMode" aria-label="Month"></select>
+      <select id="monthSelect" aria-label="Calendar month"></select>
+      <select id="regionFilter" aria-label="Region"></select>
+      <select id="regionChoice" aria-label="Single region"></select>
+    </div>
     <div class="mode-workspace" id="modeWorkspace">
     <div class="active-filter-slot">
       <div id="activeFilterBar" class="active-filter-bar" role="group" aria-label="Active filters" hidden></div>
     </div>
     <section class="toolbar">
       <div class="control-grid filter-grid">
-        <div class="filter-block month-filter-block"><div class="month-filter-box"><div class="control month-filter-control"><select id="sortMode" aria-label="Month"></select></div></div><div class="subcontrol-grid hidden" id="monthControl"><div class="control"><select id="monthSelect" aria-label="Choose month"></select></div></div></div>
-        <div class="filter-block"><div class="control"><label for="regionFilter">Region</label><select id="regionFilter"></select></div><div class="subcontrol-grid hidden" id="regionChoiceControl"><div class="control"><select id="regionChoice" aria-label="Choose region"></select></div></div></div>
         <div class="filter-block"><div class="control suggest-wrap" id="speciesControl"><label for="speciesSearch">Search species</label><input id="speciesSearch" autocomplete="off" placeholder="Search species"><button class="search-clear hidden" id="clearSpeciesFiltersBtn" type="button" aria-label="Clear species" title="Clear species">×</button><div class="suggestions hidden" id="speciesSuggestions"></div></div></div>
         <div class="filter-block"><div class="control suggest-wrap"><label for="hotspotSearch">Search hotspots</label><input id="hotspotSearch" autocomplete="off" placeholder="Search hotspots"><button class="search-clear hidden" id="clearHotspotBtn" type="button" aria-label="Clear hotspot" title="Clear hotspot">×</button><div class="suggestions hidden" id="hotspotSuggestions"></div></div></div>
       </div>
@@ -336,13 +342,13 @@
     <section id="reports"></section>
     </div>
   <template id="mode-copy-all">
-    <p>Hotspots are ordered by the number of species you can expect to find on one visit. Click a hotspot to see which species you could find there.</p>
+    <p>All Birds Mode orders hotspots by the number of species you can expect to find on one visit. Click a hotspot to see which species you could find there. Based on eBird data.</p>
   </template>
   <template id="mode-copy-rare">
-    <p>Rare Birds Mode screens out common species and focuses on the birds that make each hotspot worth the trip. The rarer the species, the <button type="button" class="text-button" data-show-rarity aria-haspopup="dialog">more it counts</button>.</p>
+    <p>Rare Birds Mode screens out common species and focuses on the birds that make each hotspot worth the trip. The rarer the species, the <button type="button" class="text-button" data-show-rarity aria-haspopup="dialog">more it counts</button>. Based on eBird data.</p>
   </template>
   <template id="mode-copy-night">
-    <p>You're in Night Mode. Explore where nocturnal species like owls and frogmouths have been recorded at night. Hotspots are ordered by the number of nocturnal species recorded there.</p>
+    <p>You're in Night Mode. Explore where nocturnal species like owls and frogmouths have been recorded at night. Hotspots are ordered by the number of nocturnal species recorded there. Based on eBird data.</p>
     <ul>
       <li>Night records are sparse, so Night Mode doesn't estimate chances or seasonal patterns.</li>
       <li>Species that aren't nocturnal are also recorded at night. These are listed under Other species.</li>
@@ -375,7 +381,7 @@
     function makeSpecies(name,j,i){const rarity=Math.max(.05,Math.min(.99,.18+((j*17+i*7)%75)/100));const base=Math.max(.01,Math.min(.92,.04+((j*11+i*5)%48)/100));const contribution=+(base*rarity).toFixed(3);const seasonal=['Swift Parrot','Rose Robin','Buff-rumped Thornbill','Brown-headed Honeyeater','Fuscous Honeyeater','Noisy Friarbird','Scarlet Myzomela','Pacific Baza','White-throated Gerygone'].includes(name);let monthly=null,monthsLabel='';if(seasonal){const peak=(j*2+i)%12;monthly=MONTHS.map((_,m)=>{const dist=Math.min(Math.abs(m-peak),12-Math.abs(m-peak));return Math.max(0,Math.min(.95,base+(.38-dist*.07))).toFixed(3)*1});monthsLabel=`${MONTHS[(peak+11)%12]}-${MONTHS[(peak+1)%12]}`}const flags=[];if((j+i)%13===0)flags.push('one off');if((j+i)%17===0)flags.push('not seen in last 3y');return{name,overallProb:+base.toFixed(3),contribution,rarity:+rarity.toFixed(3),seasonal:monthsLabel,monthly,flags}}
     const subregions=regions.filter(r=>r!=='Greater Sydney and Illawarra'&&r!=='Sydney surrounds');
     let state={region:'sydney-core',regionChoice:slug(subregions[0]),threshold:'3.5',sort:'overall',month:9,species:'',speciesReturn:null,hotspot:'',mapOpen:true,mapNeedsFit:true,focusSelectedHotspot:false,technicalInfoOpen:false,selectedSite:null,siteViews:{},siteDetails:{},hashReady:false,mapRenderToken:0};
-    const els={region:qs('#regionFilter'),regionChoice:qs('#regionChoice'),threshold:qs('#thresholdFilter'),sort:qs('#sortMode'),month:qs('#monthSelect'),species:qs('#speciesSearch'),hotspot:qs('#hotspotSearch'),reports:qs('#reports'),summary:qs('#summaryLine'),mapPanel:qs('#mapPanel'),mapBody:qs('#mapBody'),map:qs('#mockMap'),legend:qs('#legend'),mapZoomLabel:qs('#mapZoomLabel'),technicalInfoCard:qs('#technicalInfoCard'),technicalInfo:qs('#technicalDetailsOverlay'),technicalInfoBtn:qs('#technicalInfoBtn'),technicalInfoClose:qs('#technicalInfoClose'),regionChoiceControl:qs('#regionChoiceControl'),monthControl:qs('#monthControl'),speciesControl:qs('#speciesControl'),speciesSuggestions:qs('#speciesSuggestions'),hotspotSuggestions:qs('#hotspotSuggestions'),clearHotspot:qs('#clearHotspotBtn'),clearSpecies:qs('#clearSpeciesFiltersBtn')};
+    const els={region:qs('#regionFilter'),regionChoice:qs('#regionChoice'),threshold:qs('#thresholdFilter'),sort:qs('#sortMode'),month:qs('#monthSelect'),species:qs('#speciesSearch'),hotspot:qs('#hotspotSearch'),reports:qs('#reports'),summary:qs('#summaryLine'),mapPanel:qs('#mapPanel'),mapBody:qs('#mapBody'),map:qs('#mockMap'),legend:qs('#legend'),mapZoomLabel:qs('#mapZoomLabel'),technicalInfoCard:qs('#technicalInfoCard'),technicalInfo:qs('#technicalDetailsOverlay'),technicalInfoBtn:qs('#technicalInfoBtn'),technicalInfoClose:qs('#technicalInfoClose'),speciesControl:qs('#speciesControl'),speciesSuggestions:qs('#speciesSuggestions'),hotspotSuggestions:qs('#hotspotSuggestions'),clearHotspot:qs('#clearHotspotBtn'),clearSpecies:qs('#clearSpeciesFiltersBtn')};
     function qs(s){return document.querySelector(s)}function fmtPct(x){return`${Math.round(x*100)}%`}function fmtScore(x){return Number(x).toFixed(1)}function fmtSpeciesScore(x){return Number(x).toFixed(2)}function signedPct(x){return`${x>=0?'+':''}${Math.round(x*100)}%`}function signedScore(x){return`${x>=0?'+':''}${fmtScore(x)}`}function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}function capFirst(s){s=String(s??'');return s?s.charAt(0).toUpperCase()+s.slice(1):s}function slug(s){return String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
     function regionOptions(){return [['',''],['sydney-core','Sydney and surrounds'],['sydney-and-surrounds','All regions'],['choose-region','Choose region']]}
     function regionDisplayName(region){return region==='Lithgow and Capertee Valley'?'Capertee Valley':region}
@@ -426,7 +432,7 @@
       const section=els.technicalInfo.querySelector('details'+link.hash);
       setTechnicalInfoOpen(true,{trigger:link,section});
     }
-    function initControls(){els.region.innerHTML=regionOptions().map(([v,l])=>`<option value="${v}">${l}</option>`).join('');els.regionChoice.innerHTML=individualRegionOptions().map(([v,l])=>`<option value="${v}">${l}</option>`).join('');els.sort.innerHTML=[['',''],['overall','Average month'],['peak','Best month'],['month','Choose month']].map(([v,l])=>`<option value="${v}">${l}</option>`).join('');els.month.innerHTML=MONTH_FULL.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');[els.region,els.regionChoice,els.threshold,els.sort,els.month].forEach(el=>el.addEventListener('change',readAndRender));els.species.addEventListener('input',renderSpeciesSuggestions);els.species.addEventListener('focus',renderSpeciesSuggestions);els.hotspot.addEventListener('input',renderHotspotSuggestions);els.hotspot.addEventListener('focus',renderHotspotSuggestions);document.addEventListener('click',e=>{if(!els.species.closest('.choose-control').contains(e.target))els.speciesSuggestions.classList.add('hidden');if(!els.hotspot.closest('.choose-control').contains(e.target))els.hotspotSuggestions.classList.add('hidden')});document.addEventListener('click',followTechnicalInfoLink);window.addEventListener('resize',()=>{if(state.technicalInfoOpen)syncTechnicalHeaderSpacing()});els.technicalInfoBtn.addEventListener('click',()=>setTechnicalInfoOpen(true));els.technicalInfoClose.addEventListener('click',()=>setTechnicalInfoOpen(false));els.technicalInfo.addEventListener('cancel',event=>{event.preventDefault();setTechnicalInfoOpen(false)});els.clearHotspot.addEventListener('click',()=>{clearHotspot();els.hotspot.focus({preventScroll:true})});els.clearSpecies.addEventListener('click',()=>{clearSpecies();els.species.focus({preventScroll:true})})}
+    function initControls(){els.region.innerHTML=regionOptions().map(([v,l])=>`<option value="${v}">${l}</option>`).join('');els.regionChoice.innerHTML=individualRegionOptions().map(([v,l])=>`<option value="${v}">${l}</option>`).join('');els.sort.innerHTML=[['',''],['overall','Average month'],['peak','Best month'],['month','Choose month']].map(([v,l])=>`<option value="${v}">${l}</option>`).join('');els.month.innerHTML=MONTH_FULL.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');[els.region,els.regionChoice,els.threshold,els.sort,els.month].forEach(el=>el.addEventListener('change',readAndRender));els.species.addEventListener('input',renderSpeciesSuggestions);els.species.addEventListener('focus',renderSpeciesSuggestions);els.hotspot.addEventListener('input',renderHotspotSuggestions);els.hotspot.addEventListener('focus',renderHotspotSuggestions);document.addEventListener('click',e=>{if(!els.species.closest('.choose-control').contains(e.target))els.speciesSuggestions.classList.add('hidden');if(!els.hotspot.closest('.choose-control').contains(e.target))els.hotspotSuggestions.classList.add('hidden')});document.addEventListener('click',followTechnicalInfoLink);window.addEventListener('resize',()=>{if(state.technicalInfoOpen)syncTechnicalHeaderSpacing()});els.technicalInfoBtn.addEventListener('click',()=>setTechnicalInfoOpen(true,{trigger:qs('#titleMenuButton')}));els.technicalInfoClose.addEventListener('click',()=>setTechnicalInfoOpen(false));els.technicalInfo.addEventListener('cancel',event=>{event.preventDefault();setTechnicalInfoOpen(false)});els.clearHotspot.addEventListener('click',()=>{clearHotspot();els.hotspot.focus({preventScroll:true})});els.clearSpecies.addEventListener('click',()=>{clearSpecies();els.species.focus({preventScroll:true})})}
     function applyHashState(){const p=new URLSearchParams(location.hash.slice(1));const oldSub=p.get('sub');const aliases={'act':'canberra-region','capital-region':'canberra-region','central-west':'lithgow-and-capertee-valley','hunter-valley-exc-newcastle':'lower-hunter','newcastle-and-lake-macquarie':'lower-hunter'};if(aliases[oldSub])p.set('sub',aliases[oldSub]);if(oldSub==='southern-highlands-and-shoalhaven'){p.set('r','sydney-and-surrounds');p.delete('sub')}const ids=new Set(sites.map(s=>s.id));const regionsAllowed=new Set(['sydney-core','sydney-and-surrounds','choose-region']);const sortsAllowed=new Set(['overall','peak','month','species']);if(regionsAllowed.has(p.get('r')))state.region=p.get('r');if(p.get('sub')&&subregions.some(x=>slug(x)===p.get('sub')))state.regionChoice=p.get('sub');if(['off','3.5','20','25'].includes(p.get('t')))state.threshold=p.get('t');if(sortsAllowed.has(p.get('sort')))state.sort=p.get('sort');const month=Number(p.get('m'));if(Number.isInteger(month)&&month>=1&&month<=12)state.month=month;state.excludeNoMonthly=p.get('nom')!=='0';if(p.get('sp')&&speciesNames.includes(p.get('sp')))state.species=p.get('sp');state.siteDetails={};state.siteViews={};const open=(p.get('open')||'').split(',').filter(id=>ids.has(id));open.slice(0,10).forEach(id=>state.siteDetails[id]=true);const views=(p.get('views')||'').split(',').filter(Boolean);views.slice(0,10).forEach(pair=>{const[id,value,...extra]=pair.split(':');if(!ids.has(id)||extra.length||value===undefined||!value.trim())return;const month=Number(value);if(month===0)state.siteViews[id]={overall:true};else if(Number.isInteger(month)&&month>=1&&month<=12)state.siteViews[id]={month}});const hotspot=sites.find(s=>s.id===p.get('h'));if(hotspot){state.hotspot=hotspot.name;state.selectedSite=hotspot.id;state.siteDetails[hotspot.id]=true;applyHotspotRegion(hotspot)}state.hashReady=true}
     function syncHash(){if(!state.hashReady)return;const p=new URLSearchParams();const region=state.hotspotRegionReturn||state;p.set('r',region.region);if(region.region==='choose-region')p.set('sub',region.regionChoice);p.set('t',state.threshold);p.set('sort',state.sort);if(state.sort==='month')p.set('m',String(state.month));if(state.species)p.set('sp',state.species);if(state.hotspot){const site=sites.find(s=>s.id===state.selectedSite);if(site)p.set('h',site.id)}const open=Object.keys(state.siteDetails).filter(id=>state.siteDetails[id]).slice(0,10);if(open.length)p.set('open',open.join(','));const views=Object.entries(state.siteViews).slice(0,10).map(([id,v])=>`${id}:${v.month||0}`);if(views.length)p.set('views',views.join(','));history.replaceState(null,'',`${location.pathname}${location.search}#${p.toString()}`)}
     const onlineData={speciesLoaded:new Set()};
@@ -461,7 +467,10 @@
         message.append(status);
         setTimeout(() => {
           if (!message.isConnected) return;
-          const dots = qs('.explanation-topbar .finder-dots').cloneNode(true);
+          const dots = document.createElement('span');
+          dots.className='finder-dots';
+          dots.setAttribute('aria-hidden','true');
+          dots.append(...Array.from({length:3},()=>document.createElement('i')));
           message.classList.add('is-loading');
           message.append(dots);
         },300);
@@ -469,6 +478,11 @@
       els.reports.before(message);
     }
 
+    function regionPhrase(value) {
+      const articles=new Set(['Blue Mountains','Illawarra','Lower Hunter','Shoalhaven','Canberra region','Capertee Valley']);
+      const name=regionDisplayName(value);
+      return {name, preposition:name==='Central Coast'?'on the':articles.has(name)?'in the':'in'};
+    }
     async function fetchJson(path){const response=await fetch(path);if(!response.ok)throw new Error(`Unable to load ${path}`);return response.json()}
     async function ensureSiteDetails(id){const site=sites.find(s=>s.id===id);if(!site||site.detailsLoaded)return;site.species=await fetchJson(`data/hotspots/${encodeURIComponent(id)}.json`);site.detailsLoaded=true}
     async function ensureSpecies(name){if(!name||onlineData.speciesLoaded.has(name))return;const index=speciesNames.indexOf(name);if(index<0)return;const rows=await fetchJson(`data/species/${index}.json`);rows.forEach(([id,overallProb,contribution,rarity,monthly,seasonal,flags,interval,monthlyIntervals,recordedDates,component])=>{const site=sites.find(s=>s.id===id);if(site&&!site.species.some(existing=>existing.name===name))site.species.push({name,overallProb,contribution,rarity,monthly,seasonal:seasonal||'',flags:flags||[],interval,monthlyIntervals,recordedDates,...(component||{})})});onlineData.speciesLoaded.add(name)}
@@ -507,7 +521,7 @@
       state.threshold = els.threshold.checked && !state.species ? (isAllBirds() ? '25' : '3.5') : 'off';
       render();
     }
-    function syncControls(){const hotspot=!!state.hotspot;els.region.disabled=false;els.regionChoice.disabled=false;els.threshold.disabled=false;els.sort.disabled=false;els.species.disabled=false;els.region.value=state.region;els.regionChoice.value=state.regionChoice;els.threshold.checked=thresholdOn();els.sort.value=state.sort;els.month.value=state.month;els.species.value=state.species;els.hotspot.value=state.hotspot;els.regionChoiceControl.classList.toggle('hidden',state.region!=='choose-region');els.monthControl.classList.toggle('hidden',state.sort!=='month');els.clearHotspot.classList.toggle('hidden',!hotspot);els.clearSpecies.classList.toggle('hidden',!state.species);els.technicalInfoCard.classList.toggle('open',state.technicalInfoOpen);els.technicalInfoBtn.setAttribute('aria-expanded',String(state.technicalInfoOpen));els.mapPanel.classList.toggle('open',state.mapOpen);els.mapBody.classList.toggle('hidden',!state.mapOpen)}
+    function syncControls(){const hotspot=!!state.hotspot;els.region.disabled=false;els.regionChoice.disabled=false;els.threshold.disabled=false;els.sort.disabled=false;els.species.disabled=false;els.region.value=state.region;els.regionChoice.value=state.regionChoice;els.threshold.checked=thresholdOn();els.sort.value=state.sort;els.month.value=state.month;els.species.value=state.species;els.hotspot.value=state.hotspot;els.clearHotspot.classList.toggle('hidden',!hotspot);els.clearSpecies.classList.toggle('hidden',!state.species);els.technicalInfoCard.classList.toggle('open',state.technicalInfoOpen);els.technicalInfoBtn.setAttribute('aria-expanded',String(state.technicalInfoOpen));els.mapPanel.classList.toggle('open',state.mapOpen);els.mapBody.classList.toggle('hidden',!state.mapOpen)}
     async function selectSpecies(name){if(!speciesNames.includes(name))return false;const version=beginSelection(),view=state;showLoadMessage('Loading species…');try{await ensureSpecies(name)}catch(error){if(selectionIsCurrent(version,view)){syncControls();showLoadMessage('Species data could not be loaded.',()=>selectSpecies(name))}return false}if(!selectionIsCurrent(version,view))return false;clearLoadMessage();if(state.hotspot)exitHotspot();if(!state.species){state.speciesReturn={sort:state.sort,month:state.month,threshold:state.threshold};state.threshold='off'}state.species=name;state.sort='peak';state.siteViews={};state.mapNeedsFit=true;els.species.value=name;els.speciesSuggestions.classList.add('hidden');render();return true}
     const speciesAliases={
       "Black-backed Bittern":["Little Bittern"],
@@ -656,28 +670,26 @@
     function mapStackOrder(arr){const speciesMode=!!state.species;return[...arr].sort((a,b)=>{const aValue=speciesMode?(speciesView(a).prob??-Infinity):viewFor(a).score;const bValue=speciesMode?(speciesView(b).prob??-Infinity):viewFor(b).score;return aValue-bValue||b.name.localeCompare(a.name)})}
     function hotspotResultSummary(count){
       const selected=state.hotspot&&sites.find(site=>site.id===state.selectedSite);
-      if(selected)return `1 hotspot selected in ${regionDisplayName(selected.region)}`;
-      const total=count?`${count.toLocaleString('en-AU')} hotspot${count===1?'':'s'}`:'No hotspots';
-      const region=state.region==='choose-region'
-        ? regionDisplayName(subregions.find(name=>slug(name)===state.regionChoice)||'the selected region')
-        : state.region==='sydney-core'?'Sydney and surrounds':'all regions';
-      const location=`in ${region}`;
-      if(!count && state.species)return `No records of ${state.species} ${location}`;
+      const region=selected?.region || (state.region==='choose-region'
+        ? subregions.find(name=>slug(name)===state.regionChoice)||'the selected region'
+        : state.region==='sydney-core'?'Sydney and surrounds':'all regions');
+      const phrase=regionPhrase(region), location=phrase.preposition+' '+phrase.name;
+      if(selected)return '1 hotspot selected '+location;
+      const total=count?count.toLocaleString('en-AU')+' hotspot'+(count===1?'':'s'):'No hotspots';
+      if(!count&&state.species)return 'No records of '+state.species+' '+location;
       if(document.body.dataset.mode==='night'){
-        return `${total}${state.species?` reporting ${state.species}`:''} ${location}`;
+        return total+(state.species?' reporting '+state.species:'')+' '+location;
       }
-      const bestMonth=state.sort==='peak';
-      const period=state.sort==='month'?` in ${MONTH_FULL[state.month-1]}`
-        :bestMonth?` in ${count===1?'its':'their'} best month`:' in an average month';
       if(state.species){
         const top=count===30?'30 best hotspots':total;
         const cutoff=thresholdOn()?(isAllBirds()?' (25 or more expected species)':' (good or excellent only)'):'';
-        return `${top} shown for ${state.species} ${location}${period}${bestMonth?' for the species':''}${cutoff}`;
+        return top+' shown for '+state.species+' '+location+cutoff+'.';
       }
-      if(!thresholdOn())return `${total} ${location}${bestMonth?period:''}`;
-      if(isAllBirds())return `${total} with 25 or more expected species ${location}${period}`;
-      return `${total} ${count===1?'is':'are'} good or excellent ${location}${period}`;
+      if(!thresholdOn())return total+' '+location+'.';
+      if(isAllBirds())return total+' with 25 or more expected species '+location+'.';
+      return total+(count===1?' is':' are')+' good or excellent '+location+'.';
     }
+
     function render() {
       state.mapOpen = true;
       syncControls();
@@ -786,10 +798,10 @@
       });
     }
     let renderReports, siteHtml, speciesMonthChart;
-    async function bootstrap(){try{sites=await fetchJson('data/summary.json');await loadAllSpeciesScores();initControls();applyHashState();await Promise.all(Object.keys(state.siteDetails).filter(id=>state.siteDetails[id]).map(id=>ensureSiteDetails(id)));if(state.hotspot&&state.selectedSite)await ensureSiteDetails(state.selectedSite);if(speciesNames.includes(state.species))await ensureSpecies(state.species);render()}catch(error){els.reports.innerHTML='<p class="empty">The report data could not be loaded. Please refresh the page.</p>';console.error(error)}}
+    async function bootstrap(){try{sites=await fetchJson('data/summary.json');await Promise.all([loadAllSpeciesScores(),loadHotspotPreviews()]);initControls();applyHashState();await Promise.all(Object.keys(state.siteDetails).filter(id=>state.siteDetails[id]).map(id=>ensureSiteDetails(id)));if(state.hotspot&&state.selectedSite)await ensureSiteDetails(state.selectedSite);if(speciesNames.includes(state.species))await ensureSpecies(state.species);render()}catch(error){els.reports.innerHTML='<p class="empty">The report data could not be loaded. Please refresh the page.</p>';console.error(error)}}
     // Started by night-mode.js after the mode adapters are installed.
   </script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="unified_cards.js?v=306a3b432fdb"></script><script src="all-birds.js?v=89cecc733e63"></script><script src="night-mode.js?v=b9500d1ca8a9"></script></body>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="unified_cards.js?v=b95bbbf5579f"></script><script src="all-birds.js?v=b4e6ee197eba"></script><script src="night-mode.js?v=a48b32a900c7"></script></body>
 </html>
 
 

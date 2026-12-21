@@ -9,15 +9,13 @@
   const pendingDay=new Set();
   const modeWorkspace=document.getElementById('modeWorkspace');
   const nightModeLink=document.getElementById('nightModeLink');
-  const nightModeLinkText=nightModeLink.querySelector('.night-mode-link-text');
-  const nightModeLinkIcon=nightModeLink.querySelector('.night-mode-link-icon');
   let mapOwner='day';
   const number=n=>Number(n).toLocaleString('en-AU');
   const date=s=>new Date(s+'T12:00:00').toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'});
   const active=()=>mode==='night';
   const nocturnalCount=s=>s.species.filter(p=>night.preset.has(p.name)).length;
   const reporting=s=>s.species.find(p=>p.name===state.species);
-  let modePanel, message, ordering;
+  let modePanel, modePicker, bestMonthNote, message, ordering;
 
   function defaultNightState(){return {region:'sydney-core',regionChoice:slug(subregions[0]),threshold:'off',sort:'overall',month:9,species:'',speciesReturn:null,hotspot:'',mapOpen:true,mapNeedsFit:true,focusSelectedHotspot:false,technicalInfoOpen:false,selectedSite:null,siteViews:{},siteDetails:{},hashReady:true,mapRenderToken:0,otherOpen:{},speciesOpen:{}}}
   async function loadNight(){
@@ -136,18 +134,21 @@
     }
     nightModeLink.setAttribute('href',active()?'#':'#mode=night');
     nightModeLink.setAttribute('aria-disabled',String(busy||!shellReady));
-    nightModeLinkText.textContent=active()?'Day mode':'Night mode';
-    nightModeLinkIcon.textContent=active()?'☀':'☾';
-    for(const button of modePanel.querySelectorAll('[data-bird-mode]')){
-      button.disabled=busy||!shellReady;
-      button.setAttribute('aria-pressed',String(button.dataset.birdMode===selected));
-      button.lastElementChild.textContent=active()
-        ? modeLabels[button.dataset.birdMode].replace(' Mode','')
-        : (button.dataset.birdMode==='all'?'All birds':'Rare birds');
+    nightModeLink.textContent=active()?'Day mode':'Night mode';
+    modePicker.trigger.disabled=busy||!shellReady;
+    for(const option of modePicker.buttons){
+      option.hidden=option.value==='night'&&!active();
+      option.disabled=busy||!shellReady;
     }
+    modePicker.sync();
     modePanel.setAttribute('aria-busy',String(busy));
     const description=modePanel.querySelector('.bird-mode-description');
-    for(const panel of description.children)panel.hidden=panel.dataset.modeCopy!==selected;
+    for(const panel of description.querySelectorAll('[data-mode-copy]'))panel.hidden=panel.dataset.modeCopy!==selected;
+    bestMonthNote.hidden=active()||state.sort!=='peak';
+    bestMonthNote.textContent=state.species
+      ? 'Hotspots are shown in their best month for the selected species.'
+      : 'Each hotspot is shown in its own best month.';
+
   }
 
   initControls=function(){
@@ -157,39 +158,25 @@
       event.preventDefault();
       if(busy||!shellReady)return;
       await setMode(active()?'day':'night');
-      if(document.activeElement===document.body)nightModeLink.focus({preventScroll:true});
+      if(document.activeElement===document.body)document.getElementById('titleMenuButton').focus({preventScroll:true});
     });
     modePanel=document.createElement('section');
     modePanel.className='bird-mode-panel';
-    const icons={
-      all:'<img class="bird-mode-magpie" src="images/magpie-mode.png" alt="">',
-      rare:`<svg class="bird-mode-binoculars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M2 14.5 4.5 6.7A2.5 2.5 0 0 1 6.9 5h.6A2.5 2.5 0 0 1 10 7.5V16m12-1.5-2.5-7.8A2.5 2.5 0 0 0 17.1 5h-.6A2.5 2.5 0 0 0 14 7.5V16M10 9h4m-4 4h4"/>
-        <circle cx="6" cy="16" r="4"/>
-        <circle cx="18" cy="16" r="4"/>
-      </svg>`
-    };
-    const buttons=document.createElement('div');
-    buttons.className='bird-mode-buttons';
-    buttons.setAttribute('role','group');
-    buttons.setAttribute('aria-label','Bird Finder mode');
-    for(const choice of ['all','rare']){
-      const button=document.createElement('button');
-      button.type='button';
-      button.dataset.birdMode=choice;
-      button.innerHTML=icons[choice];
-      const title=document.createElement('span');
-      title.textContent=modeLabels[choice].replace(' Mode','');
-      button.append(title);
-      button.addEventListener('click',async()=>{
+    const modes=[{value:'night',text:'Night birds'},{value:'all',text:'All birds'},{value:'rare',text:'Rare birds'}];
+    modePicker=initReportPicker('reportMode','Mode',modes,
+      ()=>active()?'night':state.birdMode||'rare',
+      (value,text)=>text.toLowerCase(),
+      async choice=>{
         if(active())await setMode('day',{birdMode:choice});
         else window.selectDayBirdMode(choice);
-        if(document.activeElement===document.body)button.focus({preventScroll:true});
+        if(document.activeElement===document.body)modePicker.trigger.focus({preventScroll:true});
       });
-      buttons.append(button);
-    }
     const description=document.createElement('div');
     description.className='bird-mode-description';
+    bestMonthNote=document.createElement('p');
+    bestMonthNote.className='best-month-lead';
+    bestMonthNote.hidden=true;
+    description.append(bestMonthNote);
     for(const mode of Object.keys(modeLabels)){
       const panel=document.createElement('div');
       panel.dataset.modeCopy=mode;
@@ -208,8 +195,8 @@
       }
       if(close)link.focus({preventScroll:true});
     });
-    modePanel.append(buttons,description);
-    modeWorkspace.prepend(modePanel);
+    modePanel.append(description);
+    modeWorkspace.querySelector('.toolbar').after(modePanel);
     message=document.createElement('p');message.className='night-load-message hidden';message.setAttribute('role','status');modePanel.after(message);
     syncModeButtons();
     ordering=document.createElement('p');ordering.id='nightOrdering';ordering.className='night-ordering hidden';els.reports.before(ordering);
@@ -223,10 +210,8 @@
   applyHashState=function(){const p=new URLSearchParams(location.hash.slice(1));if(p.get('mode')==='night'){pendingHash=p;state.hashReady=true}else original.applyHashState()};
   syncControls=function(){
     original.syncControls();syncModeButtons();
-    els.sort.closest('.month-filter-block').classList.toggle('hidden',active());
     els.threshold.closest('.best-hotspots-row').classList.toggle('hidden',active() || !!state.species);
     ordering?.classList.toggle('hidden',!active() || !state.species);
-    if(active())els.monthControl.classList.add('hidden');
   };
   renderSpeciesSuggestions=function(){
     if(!active())return original.renderSpeciesSuggestions();
