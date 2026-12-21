@@ -39,13 +39,11 @@ body[data-mode=night] .active-filter-tag{background:var(--panel);border-color:#5
 body[data-mode=night] .active-filter-tag button{background:#1d2b43;border-color:#52637d}
 body[data-mode=night] .active-filter-tag button:hover{background:#2c3c57}
 
-body[data-mode=night] .mode-workspace { border:0; box-shadow:none; }
 
 body[data-mode=night] .night-report .report-collapse-arrow { color:var(--blue); }
 body[data-mode=night] .night-report .report-score-line strong { color:var(--ink); }
 body[data-mode=night] .night-report .day-report-header .report-location-details { color:var(--muted); margin:10px 0 0; }
 body[data-mode=night] .night-report .day-header-warnings .report-warning { background:#372a20; border-color:#b27837; color:#ffd69d; }
-body[data-mode=night] .map-legend-controls { background:#eef3f6; color:#231E1A; margin-top:0; padding:12px 15px; }
-body[data-mode=night] .map-legend-controls .legend-title { color:#231E1A; }
-body[data-mode=night] .mock-map { border-bottom-left-radius:0; border-bottom-right-radius:0; }
-body[data-mode=night] .map-legend-controls { border-radius:0 0 8px 8px; }
+body[data-mode=night] .map-legend-controls { color:var(--ink); margin-top:0; padding:12px 0 0; }
+body[data-mode=night] .map-legend-controls .legend-title { color:var(--ink); }
+body[data-mode=night] .day-report .supporting summary { background:transparent; }
