@@ -14,8 +14,8 @@
 .unified-card .species-name { font-size:15px; font-weight:600; line-height:1.25; min-width:0; overflow-wrap:anywhere; hyphens:none; }
 .site-card .unified-card .probability { min-width:0; font-size:26px; font-weight:700; line-height:1; font-variant-numeric:tabular-nums; }
 .unified-card .visit-caption {
-  display:block; margin-top:4px; color:var(--muted); font-size:11px;
-  line-height:1.2; font-weight:400; white-space:nowrap;
+  display:block; margin:4px 0 0 auto; color:var(--blue); font-size:11px;
+  line-height:1.2; font-weight:400; text-align:right; white-space:nowrap;
 }
 .unified-card .species-main { display:grid; gap:10px; margin-top:12px; }
 .unified-card .prob-interval { min-width:0; color:var(--muted); font-size:11px; font-variant-numeric:tabular-nums; }
