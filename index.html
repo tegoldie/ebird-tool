@@ -390,7 +390,7 @@
     function syncTechnicalHeaderSpacing() {
       const topbar=qs('.explanation-topbar');
       const header=els.technicalInfo.querySelector('.technical-overlay-head');
-      header.style.height=topbar.getBoundingClientRect().bottom+window.scrollY+'px';
+      header.style.minHeight=topbar.getBoundingClientRect().bottom+window.scrollY+'px';
       header.style.setProperty('--technical-title-width',topbar.querySelector('.report-title').getBoundingClientRect().width+'px');
     }
     function setTechnicalInfoOpen(open, {trigger=els.technicalInfoBtn, section}={}) {
