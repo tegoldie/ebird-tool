@@ -126,7 +126,7 @@
   }
   function syncModeButtons(){
     if(!modePanel)return;
-    const selected=active()?'night':state.birdMode||'rare';
+    const selected=active()?'night':state.birdMode;
     if(modeWorkspace.dataset.birdsMode!==selected){
       modePanel.querySelectorAll('.mode-explanation-link[aria-expanded="true"]')
         .forEach(control=>setExplanationOpen(control,false));
@@ -168,7 +168,7 @@
     modePanel.className='bird-mode-panel';
     const modes=[{value:'night',text:'Night birds'},{value:'all',text:'All birds'},{value:'rare',text:'Rare birds'}];
     modePicker=initReportPicker('reportMode','Mode',modes,
-      ()=>active()?'night':state.birdMode||'rare',
+      ()=>active()?'night':state.birdMode,
       (value,text)=>text.toLowerCase(),
       async choice=>{
         if(active())await setMode('day',{birdMode:choice});

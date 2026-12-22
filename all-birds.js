@@ -203,7 +203,7 @@ function initReportPicker(id,label,items,valueOf,displayText,choose,allowReselec
   const CARD_THRESHOLD = .1;
   const supportingSelections = new Map();
   const day = () => document.body.dataset.mode !== 'night';
-  const batchKey = id => `${state.birdMode || 'rare'}:${id}`;
+  const batchKey = id => `${state.birdMode}:${id}`;
   function records() {
     state.cardBatches ||= {};
     state.cardShown ||= {};
@@ -366,7 +366,7 @@ function initReportPicker(id,label,items,valueOf,displayText,choose,allowReselec
 
   initControls = function() {
     original.initControls();
-    records(); state.birdMode ||= 'rare';
+    records();
     const grid=qs('.filter-grid');
     prepareChooseField(els.species,()=>state.species,'search');
     prepareChooseField(els.hotspot,()=>state.hotspot,'pin');
@@ -466,14 +466,18 @@ function initReportPicker(id,label,items,valueOf,displayText,choose,allowReselec
   applyHashState = function() {
     original.applyHashState();
     const p = new URLSearchParams(location.hash.slice(1));
-    state.birdMode = p.get('birds') === 'all' ? 'all' : 'rare';
+    const linkedMode = p.get('birds');
+    // Older Rare Birds links encoded the filters but omitted the mode.
+    const legacyRare = !linkedMode && (p.get('t') === '3.5' ||
+      (p.get('t') === 'off' && p.has('r') && p.has('sort')));
+    state.birdMode = linkedMode === 'rare' || legacyRare ? 'rare' : 'all';
     if (state.species) state.threshold = 'off';
     else if (state.threshold !== 'off') state.threshold = isAllBirds() ? '25' : '3.5';
   };
   syncHash = function() {
     original.syncHash(); if (!state.hashReady) return;
     const p = new URLSearchParams(location.hash.slice(1));
-    if (isAllBirds()) p.set('birds','all'); else p.delete('birds');
+    p.set('birds',state.birdMode);
     history.replaceState(null,'',`${location.pathname}${location.search}#${p}`);
   };
   syncControls = function() {
