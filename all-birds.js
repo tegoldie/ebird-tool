@@ -4,7 +4,7 @@ const allSpeciesScores = new Map();
 let hotspotPreviews;
 async function loadHotspotPreviews() {
   try {
-    hotspotPreviews=await fetchJson('data/hotspot-previews.json?v=47d77af191b8');
+    hotspotPreviews=await fetchJson('data/hotspot-previews.json?v=50c2e209e3a3');
   } catch (error) {
     console.warn('Hotspot photo previews could not be loaded.',error);
   }
