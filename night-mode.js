@@ -15,7 +15,7 @@
   const active=()=>mode==='night';
   const nocturnalCount=s=>s.species.filter(p=>night.preset.has(p.name)).length;
   const reporting=s=>s.species.find(p=>p.name===state.species);
-  let modePanel, modePicker, bestMonthNote, message, ordering;
+  let modePanel, modePicker, message, ordering;
 
   function defaultNightState(){return {region:'sydney-core',regionChoice:slug(subregions[0]),threshold:'off',sort:'overall',month:9,species:'',speciesReturn:null,hotspot:'',mapOpen:true,mapNeedsFit:true,focusSelectedHotspot:false,technicalInfoOpen:false,selectedSite:null,siteViews:{},siteDetails:{},hashReady:true,mapRenderToken:0,otherOpen:{},speciesOpen:{}}}
   async function loadNight(){
@@ -145,13 +145,12 @@
     const description=modePanel.querySelector('.bird-mode-description');
     for(const panel of description.querySelectorAll('[data-mode-copy]'))panel.hidden=panel.dataset.modeCopy!==selected;
     description.querySelector('[data-all-birds-ordering]').hidden=Boolean(state.species);
-    bestMonthNote.hidden=active()||state.sort!=='peak';
-    bestMonthNote.textContent=state.species
+    const bestMonthCopy=state.species
       ? 'Hotspots are shown in their best month for the selected species. '
       : 'Each hotspot is shown in its own best month. ';
-    if (!bestMonthNote.hidden) {
-      const paragraph=description.querySelector(`[data-mode-copy="${selected}"] > p`);
-      if (bestMonthNote.parentElement!==paragraph)paragraph.prepend(bestMonthNote);
+    for(const note of description.querySelectorAll('[data-best-month-note]')){
+      note.hidden=state.sort!=='peak';
+      note.textContent=bestMonthCopy;
     }
 
   }
@@ -178,9 +177,6 @@
       });
     const description=document.createElement('div');
     description.className='bird-mode-description';
-    bestMonthNote=document.createElement('span');
-    bestMonthNote.className='best-month-lead';
-    bestMonthNote.hidden=true;
     for(const mode of Object.keys(modeLabels)){
       const panel=document.createElement('div');
       panel.dataset.modeCopy=mode;
